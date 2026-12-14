@@ -8,6 +8,49 @@ unique des notes de version. Format inspiré de [Keep a Changelog](https://keepa
 
 ---
 
+## v0.9.0
+
+### Onglets (ordinateur)
+
+- **Les onglets d'un même serveur restent ensemble** : une nouvelle page d'un serveur déjà
+  ouvert s'ouvre à la suite de ses autres onglets, et non plus au bout de la barre.
+- **L'Aperçu s'ouvre en cliquant sur le nom du serveur** dans la barre d'onglets et n'occupe
+  plus d'onglet à part : le nom s'allume quand l'Aperçu est affiché. Le menu du serveur ferme
+  tous ses onglets d'un coup.
+- **Actions rapides dans le menu du serveur** (flèche à côté de son nom, ou clic droit) :
+  démarrer, redémarrer, arrêter, avec ou sans délai de 10 secondes, ou forcer l'arrêt, sans
+  ouvrir le serveur. Les actions qui interrompent le serveur demandent un second clic et
+  affichent l'avertissement que l'hébergeur a défini.
+
+### Sauvegardes
+
+- **Télécharger une sauvegarde** : chaque sauvegarde automatique et chaque snapshot a un bouton
+  « Télécharger », sur ordinateur comme sur Android. Le téléchargement s'ouvre dans le
+  navigateur, par un lien valable 24 heures. Il demande une offre payante active ; un
+  sous-utilisateur doit aussi avoir la permission de télécharger les sauvegardes. L'application
+  explique la raison d'un refus.
+- **Garder les fichiers exclus lors d'une restauration** : les journaux, verrous et fichiers
+  `.bak` ne sont pas dans les sauvegardes, et une restauration les effaçait toujours. Une case,
+  décochée par défaut, permet désormais de les laisser en place.
+
+### Fichiers
+
+- **Régénérer le mot de passe SFTP** depuis la fenêtre du mot de passe de l'onglet Fichiers, sur
+  ordinateur : le nouveau mot de passe s'affiche, prêt à être copié dans un autre client SFTP.
+  Il change pour tous les serveurs du compte ; l'application continue de se connecter
+  d'elle-même, sans rien ressaisir.
+
+### Corrections
+
+- Sur ordinateur, depuis une évolution de MineStrator, une commande envoyée à un serveur arrêté
+  affichait un code d'erreur brut : le message dit désormais que le serveur est arrêté et que la
+  commande n'est pas partie.
+- Sur ordinateur, une restauration refusée parce qu'une autre est déjà en cours, ou parce que le
+  système de sauvegarde est en maintenance, affichait elle aussi un code brut : la raison est
+  désormais écrite.
+
+---
+
 ## v0.8.1
 
 ### Téléchargement
