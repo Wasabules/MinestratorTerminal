@@ -387,6 +387,11 @@ export const api = {
   listBackups: (id: number) => invoke<Backup[]>("list_backups", { id }),
   restoreBackup: (serverId: number, backupId: number) =>
     invoke<void>("restore_backup", { serverId, backupId }),
+  /** Lien signé (24 h) d'un backup quotidien. Jeton porteur : à ouvrir, jamais à afficher. */
+  backupDownloadLink: (serverId: number, backupId: number) =>
+    invoke<string>("backup_download_link", { serverId, backupId }),
+  /** Lien signé (24 h) d'un snapshot (offre payante active requise). Même précaution. */
+  snapshotDownloadLink: (snapshotId: number) => invoke<string>("snapshot_download_link", { snapshotId }),
   listSnapshots: () => invoke<Snapshot[]>("list_snapshots"),
   createSnapshot: (serverId: number, name: string) =>
     invoke<number>("create_snapshot", { serverId, name }),

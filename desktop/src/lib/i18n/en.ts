@@ -443,6 +443,8 @@ export const en: Dict = {
     API_SERVER_REACTIVATION_RETRY: 'The server’s machine is not responding: try again in a few minutes.',
     API_SERVER_REACTIVATION_SUPPORT: 'Resuming this server needs MineStrator support.',
     API_SERVER_NOT_RUNNING: 'The server is stopped: the command was not sent.',
+    API_SNAPSHOT_NOT_READY: 'This snapshot is not finished yet.',
+    API_ARCHIVE_NEED_PAID_OFFER: 'An active paid plan is required on the account.',
   },
   action: {
     power: {
@@ -1216,7 +1218,7 @@ export const en: Dict = {
     snapshots: 'Snapshots',
     snapshotsHint: 'On-demand save points — the net BEFORE a risky operation.',
     daily: 'Daily backups',
-    dailyHint: 'Automatic backups (every ~2 h). Restore only.',
+    dailyHint: 'Automatic backups (every ~2 h), restorable and downloadable.',
     create: 'Create snapshot',
     namePlaceholder: 'Name (e.g. before migration)',
     creating: 'Creating…',
@@ -1231,6 +1233,10 @@ export const en: Dict = {
     restoreStarted: 'Restore started — the server will be overwritten and restart.',
     deleted: 'Snapshot deleted.',
     legacy: 'legacy format',
+    download: 'Download',
+    downloadOpened: 'Download opened in the browser (link valid for 24 h).',
+    downloadForbidden:
+      'Download refused: it needs an active paid plan, or the permission to download backups for a sub-user.',
   },
   settings: {
     title: 'Settings',

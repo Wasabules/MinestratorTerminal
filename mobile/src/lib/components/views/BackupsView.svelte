@@ -29,6 +29,8 @@
     | { kind: "restore-snapshot"; id: number; label: string }
     | { kind: "delete-snapshot"; id: number; label: string };
   let modal = $state<Modal | null>(null);
+  // Lien de téléchargement en cours de demande (clé de la ligne).
+  let downloading = $state<string | null>(null);
 
   function fmtSize(n: number): string {
     if (n >= 1024 ** 3) return `${(n / 1024 ** 3).toFixed(1)} Go`;
@@ -80,6 +82,25 @@
     }
   }
 
+  // Le lien signé (24 h) est un jeton porteur : ouvert dans le navigateur, jamais affiché.
+  async function download(key: string, getLink: () => Promise<string>) {
+    if (downloading) return;
+    downloading = key;
+    error = null;
+    try {
+      await openExternal(await getLink());
+      flash(t("backups.downloadOpened"));
+    } catch (err) {
+      // 403 : offre payante absente, ou sous-utilisateur sans la permission de téléchargement.
+      error =
+        (err as { kind?: string } | null)?.kind === "forbidden"
+          ? t("backups.downloadForbidden")
+          : humanizeError(err);
+    } finally {
+      downloading = null;
+    }
+  }
+
   $effect(() => {
     if (active && !loaded) {
       loaded = true;
@@ -124,6 +145,11 @@
                 {@const id = s.id}
                 <button
                   class="act"
+                  disabled={downloading === `s-${id}`}
+                  onclick={() => download(`s-${id}`, () => api.snapshotDownloadLink(id))}
+                  aria-label={t("backups.download")}><Icon name="download" size={18} /></button>
+                <button
+                  class="act"
                   onclick={() => (modal = { kind: "restore-snapshot", id, label: s.name })}
                   aria-label={t("backups.restore")}><Icon name="restart" size={18} /></button>
                 <button
@@ -156,6 +182,11 @@
                 <strong class="selectable">{b.date}</strong>
                 <small class="dim selectable">{fmtSize(b.size)}</small>
               </span>
+              <button
+                class="act"
+                disabled={downloading === `b-${b.id}`}
+                onclick={() => download(`b-${b.id}`, () => api.backupDownloadLink(serverId, b.id))}
+                aria-label={t("backups.download")}><Icon name="download" size={18} /></button>
               <button
                 class="act"
                 onclick={() => (modal = { kind: "restore-backup", id: b.id, label: b.date })}
@@ -290,6 +321,9 @@
     border: none;
     border-radius: var(--radius);
     color: var(--btn-secondary-ink);
+  }
+  .act:disabled {
+    opacity: 0.55;
   }
   .act.danger {
     background: var(--danger-bg);

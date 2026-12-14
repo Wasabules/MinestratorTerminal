@@ -140,7 +140,7 @@ documentés, et lesquels ont été vérifiés avec une **clé API**.
 | PATCH | `/user/{id_user}/servers_groups/assign` | — | écriture, non testé |  |
 | DELETE | `/user/{id_user}/servers_groups/{id}` | — | écriture, non testé |  |
 | POST / PUT | `/user/{id_user}/snapshot` | ✓ | écriture, non testé |  |
-| GET | `/user/{id_user}/snapshot/download/{chemin}` | ✓ | non testé |  |
+| GET | `/user/{id_user}/snapshot/download/{chemin}` | ✓ | non testé | Lien signé `data.link`, valable 24 h ; offre payante active requise (403 `API_ARCHIVE_NEED_PAID_OFFER`), snapshot terminé (409 `API_SNAPSHOT_NOT_READY`). Utilisé par l'app (Sauvegardes › Télécharger). |
 | ? | `/user/{id_user}/snapshot/legacy` | — | écriture, non testé |  |
 | ? | `/user/{id_user}/snapshot/legacy/download/{chemin}` | — | écriture, non testé |  |
 | ? | `/user/{id_user}/snapshot/legacy/{id}` | — | écriture, non testé |  |
@@ -324,7 +324,7 @@ documentés, et lesquels ont été vérifiés avec une **clé API**.
 | Méthode | Chemin | Doc. | Clé API | Remarque |
 |---|---|---|---|---|
 | PUT | `/server/{id_server}/backup` | ✓ | écriture, non testé |  |
-| GET | `/server/{id_server}/backup/download/{chemin}` | ✓ | non testé |  |
+| GET | `/server/{id_server}/backup/download/{chemin}` | ✓ | non testé | Lien signé `data.link`, valable 24 h (`410` ensuite). Utilisé par l'app (Sauvegardes › Télécharger) : ouvert dans le navigateur, jamais affiché. |
 | GET | `/server/{id_server}/backups` | ✓ | ✓ GET |  |
 | GET | `/server/{id_server}/snapshots` | — | ✓ GET |  |
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, onDestroy } from 'svelte';
-  import { api, humanizeError } from '#lib/ipc.ts';
+  import { openUrl } from '@tauri-apps/plugin-opener';
+  import { api, humanizeError, isAppError } from '#lib/ipc.ts';
   import { t } from '#lib/i18n/index.ts';
   import type { Backup, Snapshot } from '#lib/types.ts';
   import type { ServerTab } from '#lib/tabs/tabs.svelte.ts';
@@ -18,6 +19,8 @@
   // Clé de l'action destructive en attente de confirmation (2 temps) et de celle en cours.
   let pending = $state<string | null>(null);
   let busy = $state<string | null>(null);
+  // Lien de téléchargement en cours de demande (clé de la ligne).
+  let downloading = $state<string | null>(null);
   let flash = $state<string | null>(null);
   let flashErr = $state(false);
   let flashTimer: ReturnType<typeof setTimeout> | undefined;
@@ -122,6 +125,21 @@
     }
   }
 
+  // Le lien signé (24 h) est un jeton porteur : ouvert dans le navigateur, jamais affiché.
+  async function download(key: string, getLink: () => Promise<string>) {
+    if (downloading) return;
+    downloading = key;
+    try {
+      await openUrl(await getLink());
+      showFlash(t('backups.downloadOpened'), false);
+    } catch (e) {
+      // 403 : offre payante absente, ou sous-utilisateur sans la permission de téléchargement.
+      showFlash(isAppError(e) && e.kind === 'forbidden' ? t('backups.downloadForbidden') : humanizeError(e), true);
+    } finally {
+      downloading = null;
+    }
+  }
+
   function showFlash(message: string, isErr: boolean) {
     flash = message;
     flashErr = isErr;
@@ -213,6 +231,7 @@
               {#if s.id != null && !pending}
                 {@const id = s.id}
                 <div class="acts">
+                  {@render dl(`dls-${id}`, () => api.snapshotDownloadLink(id))}
                   {@render danger(
                     `rs-${id}`,
                     t('backups.restore'),
@@ -254,6 +273,7 @@
                 <span class="sub dim">#{b.id} · {humanSize(b.size)}</span>
               </div>
               <div class="acts">
+                {@render dl(`dlb-${b.id}`, () => api.backupDownloadLink(serverId, b.id))}
                 {@render danger(
                   `rb-${b.id}`,
                   t('backups.restore'),
@@ -273,6 +293,19 @@
 {#if flash}
   <div class="toast" class:err={flashErr}>{flash}</div>
 {/if}
+
+<!-- Téléchargement d'une sauvegarde : demande un lien signé et l'ouvre dans le navigateur. -->
+{#snippet dl(key: string, getLink: () => Promise<string>)}
+  <button
+    class="mini"
+    disabled={downloading === key}
+    aria-label={t('backups.download')}
+    title={t('backups.download')}
+    onclick={() => download(key, getLink)}
+  >
+    {#if downloading === key}<span class="spinner"></span>{:else}<Icon name="download" size={14} />{/if}
+  </button>
+{/snippet}
 
 <!-- Bouton d'action destructive à confirmation en 2 temps (rouge « ⚠ … ? » au 1er clic). -->
 {#snippet danger(

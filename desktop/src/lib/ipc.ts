@@ -710,6 +710,11 @@ export const api = {
   /** DESTRUCTIF : restaure un backup quotidien sur un serveur. */
   restoreBackup: (serverId: number, backupId: number) =>
     invoke<void>('restore_backup', { serverId, backupId }),
+  /** Lien signé (24 h) d'un backup quotidien. Jeton porteur : à ouvrir, jamais à afficher. */
+  backupDownloadLink: (serverId: number, backupId: number) =>
+    invoke<string>('backup_download_link', { serverId, backupId }),
+  /** Lien signé (24 h) d'un snapshot (offre payante active requise). Même précaution. */
+  snapshotDownloadLink: (snapshotId: number) => invoke<string>('snapshot_download_link', { snapshotId }),
   /** Supprime définitivement un snapshot. Renvoie l'id du job. */
   deleteSnapshot: (snapshotId: number) => invoke<number>('delete_snapshot', { snapshotId }),
 

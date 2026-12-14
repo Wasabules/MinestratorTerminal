@@ -445,6 +445,8 @@ export const fr = {
     API_SERVER_REACTIVATION_RETRY: 'La machine du serveur ne répond pas : réessaie dans quelques minutes.',
     API_SERVER_REACTIVATION_SUPPORT: 'La reprise de ce serveur demande une intervention du support MineStrator.',
     API_SERVER_NOT_RUNNING: 'Le serveur est arrêté : la commande n’a pas été envoyée.',
+    API_SNAPSHOT_NOT_READY: 'Ce snapshot n’est pas encore terminé.',
+    API_ARCHIVE_NEED_PAID_OFFER: 'Il faut une offre payante active sur le compte.',
   },
   // Actions du journal d'audit (`power.restart`…) : imbriquées, `t()` découpe la clé sur les points.
   action: {
@@ -1226,7 +1228,7 @@ export const fr = {
     snapshots: 'Snapshots',
     snapshotsHint: 'Points de sauvegarde créés à la demande — le filet AVANT une opération risquée.',
     daily: 'Backups quotidiens',
-    dailyHint: 'Sauvegardes automatiques (toutes les ~2 h). Restaurables uniquement.',
+    dailyHint: 'Sauvegardes automatiques (toutes les ~2 h), restaurables et téléchargeables.',
     create: 'Créer un snapshot',
     namePlaceholder: 'Nom (ex. avant migration)',
     creating: 'Création…',
@@ -1241,6 +1243,10 @@ export const fr = {
     restoreStarted: 'Restauration lancée — le serveur va être écrasé puis redémarrer.',
     deleted: 'Snapshot supprimé.',
     legacy: 'ancien format',
+    download: 'Télécharger',
+    downloadOpened: 'Téléchargement ouvert dans le navigateur (lien valable 24 h).',
+    downloadForbidden:
+      'Téléchargement refusé : il demande une offre payante active, ou la permission de télécharger les sauvegardes pour un sous-utilisateur.',
   },
   settings: {
     title: 'Réglages',

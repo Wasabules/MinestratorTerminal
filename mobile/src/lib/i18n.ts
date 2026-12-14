@@ -75,6 +75,10 @@ const fr: Dict = {
   "backups.cancel": "Annuler",
   "backups.ok": "OK",
   "backups.inProgress": "Création en cours…",
+  "backups.download": "Télécharger",
+  "backups.downloadOpened": "Téléchargement ouvert dans le navigateur (lien valable 24 h).",
+  "backups.downloadForbidden":
+    "Téléchargement refusé : il demande une offre payante active, ou la permission de télécharger les sauvegardes pour un sous-utilisateur.",
 
   "status.running": "En ligne",
   "status.offline": "Hors ligne",
@@ -579,6 +583,10 @@ const en: Dict = {
   "backups.done": "Request sent.",
   "backups.cancel": "Cancel",
   "backups.inProgress": "Creating…",
+  "backups.download": "Download",
+  "backups.downloadOpened": "Download opened in the browser (link valid for 24 h).",
+  "backups.downloadForbidden":
+    "Download refused: it needs an active paid plan, or the permission to download backups for a sub-user.",
   "settings.checkUpdate": "Check for updates",
   "settings.checking": "Checking…",
   "settings.upToDate": "Up to date.",

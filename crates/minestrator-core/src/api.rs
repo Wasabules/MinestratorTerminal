@@ -10,7 +10,7 @@ use crate::models::{
     LiveBulkData, LiveLight, LivePlayers, MarketListRaw, MarketPage, MarketVersion,
     MarketVersionsRaw, McVersionsData, MyBoxDetails, ServerDetails, ServerFullData, ServerLive,
     ServerProperties, ServersData, ServersOverview,
-    SftpCreds, SftpData, Snapshot, SnapshotsData, Startup, StartupData, UserData,
+    DownloadLinkData, SftpCreds, SftpData, Snapshot, SnapshotsData, Startup, StartupData, UserData,
     UserNotification, UserProfile,
     WsBulkData, WsCredentials, WsCredentialsData,
 };
@@ -851,6 +851,19 @@ impl ApiClient {
         .await
     }
 
+    /// Lien de téléchargement signé d'un snapshot, valable 24 h. Exige une offre payante active
+    /// sur le compte (sinon 403) et un snapshot terminé (`API_SNAPSHOT_NOT_READY`).
+    pub async fn snapshot_download_link(
+        &self,
+        token: &str,
+        user_id: i64,
+        snapshot_id: i64,
+    ) -> Result<String> {
+        let data: DownloadLinkData =
+            self.get(token, &format!("/user/{user_id}/snapshot/download/{snapshot_id}")).await?;
+        Ok(data.link)
+    }
+
     /// Supprime définitivement un snapshot. Renvoie l'`job_id` asynchrone.
     pub async fn delete_snapshot(&self, token: &str, user_id: i64, snapshot_id: i64) -> Result<i64> {
         self.send_job_no_body(
@@ -869,6 +882,13 @@ impl ApiClient {
             &serde_json::json!({ "id_backup": backup_id }),
         )
         .await
+    }
+
+    /// Lien de téléchargement signé d'un backup quotidien, valable 24 h (`410` ensuite).
+    pub async fn backup_download_link(&self, token: &str, server_id: i64, backup_id: i64) -> Result<String> {
+        let data: DownloadLinkData =
+            self.get(token, &format!("/server/{server_id}/backup/download/{backup_id}")).await?;
+        Ok(data.link)
     }
 
     // --- Tâches planifiées du panel (non documentées, cf. panel_schedules.rs) ------

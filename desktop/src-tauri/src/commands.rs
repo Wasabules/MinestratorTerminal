@@ -1024,6 +1024,23 @@ pub async fn restore_backup(
     core.restore_backup(server_id, backup_id).await
 }
 
+/// Lien signé (24 h) de téléchargement d'un backup quotidien. Jeton porteur : le front l'ouvre
+/// dans le navigateur sans l'afficher.
+#[tauri::command]
+pub async fn backup_download_link(
+    core: State<'_, Arc<Core>>,
+    server_id: i64,
+    backup_id: i64,
+) -> Result<String, Error> {
+    core.backup_download_link(server_id, backup_id).await
+}
+
+/// Lien signé (24 h) de téléchargement d'un snapshot (offre payante active requise).
+#[tauri::command]
+pub async fn snapshot_download_link(core: State<'_, Arc<Core>>, snapshot_id: i64) -> Result<String, Error> {
+    core.snapshot_download_link(snapshot_id).await
+}
+
 #[tauri::command]
 pub async fn delete_snapshot(core: State<'_, Arc<Core>>, snapshot_id: i64) -> Result<i64, Error> {
     core.delete_snapshot(snapshot_id).await

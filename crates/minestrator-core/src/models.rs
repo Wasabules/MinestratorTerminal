@@ -1462,6 +1462,14 @@ pub struct BackupsData {
     pub backups: Vec<Backup>,
 }
 
+/// `data` d'un lien de téléchargement signé (`…/backup/download/{id}`,
+/// `…/snapshot/download/{id}`), valable 24 h. Jeton porteur : pas de `Debug`, pour qu'il ne
+/// finisse jamais dans un journal.
+#[derive(Deserialize)]
+pub struct DownloadLinkData {
+    pub link: String,
+}
+
 /// Un **snapshot** créé à la demande (`GET /user/{id}/snapshots`). Point de sauvegarde rapide —
 /// le bon filet AVANT une correction risquée (il est plus rapide à produire qu'un backup).
 ///

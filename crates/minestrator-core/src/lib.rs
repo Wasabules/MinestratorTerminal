@@ -1446,6 +1446,14 @@ impl Core {
         self.api.restore_snapshot(&token, user_id, snapshot_id, server_id).await
     }
 
+    /// Lien de téléchargement signé d'un snapshot (24 h ; offre payante active requise). Jeton
+    /// porteur : à ouvrir, jamais à afficher ni à journaliser.
+    pub async fn snapshot_download_link(&self, snapshot_id: i64) -> Result<String> {
+        let token = self.token()?;
+        let user_id = self.user_id().await?;
+        self.api.snapshot_download_link(&token, user_id, snapshot_id).await
+    }
+
     /// Supprime définitivement un snapshot. Renvoie l'`job_id` asynchrone.
     pub async fn delete_snapshot(&self, snapshot_id: i64) -> Result<i64> {
         let token = self.token()?;
@@ -1456,6 +1464,12 @@ impl Core {
     /// **Restaure** un backup quotidien sur un serveur (DESTRUCTIF).
     pub async fn restore_backup(&self, server_id: i64, backup_id: i64) -> Result<()> {
         self.api.restore_backup(&self.token()?, server_id, backup_id).await
+    }
+
+    /// Lien de téléchargement signé d'un backup quotidien (24 h). Jeton porteur : à ouvrir,
+    /// jamais à afficher ni à journaliser.
+    pub async fn backup_download_link(&self, server_id: i64, backup_id: i64) -> Result<String> {
+        self.api.backup_download_link(&self.token()?, server_id, backup_id).await
     }
 
     // --- Console WebSocket -------------------------------------------------

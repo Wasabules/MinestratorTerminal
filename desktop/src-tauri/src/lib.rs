@@ -241,6 +241,8 @@ pub fn run() {
             commands::create_snapshot,
             commands::restore_snapshot,
             commands::restore_backup,
+            commands::backup_download_link,
+            commands::snapshot_download_link,
             commands::delete_snapshot,
             commands::market_minecraft_versions,
             commands::market_list,

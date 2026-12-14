@@ -170,6 +170,8 @@ pub fn run() {
             commands::list_snapshots,
             commands::create_snapshot,
             commands::restore_snapshot,
+            commands::backup_download_link,
+            commands::snapshot_download_link,
             commands::delete_snapshot,
             update::check_update,
             update::download_update,
