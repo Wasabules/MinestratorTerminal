@@ -444,6 +444,7 @@ export const fr = {
     API_SNAPSHOT_ALREADY_PROCESSING: 'Une sauvegarde est déjà en cours sur ce serveur.',
     API_SERVER_REACTIVATION_RETRY: 'La machine du serveur ne répond pas : réessaie dans quelques minutes.',
     API_SERVER_REACTIVATION_SUPPORT: 'La reprise de ce serveur demande une intervention du support MineStrator.',
+    API_SERVER_NOT_RUNNING: 'Le serveur est arrêté : la commande n’a pas été envoyée.',
   },
   // Actions du journal d'audit (`power.restart`…) : imbriquées, `t()` découpe la clé sur les points.
   action: {

@@ -442,6 +442,7 @@ export const en: Dict = {
     API_SNAPSHOT_ALREADY_PROCESSING: 'A backup is already running on this server.',
     API_SERVER_REACTIVATION_RETRY: 'The server’s machine is not responding: try again in a few minutes.',
     API_SERVER_REACTIVATION_SUPPORT: 'Resuming this server needs MineStrator support.',
+    API_SERVER_NOT_RUNNING: 'The server is stopped: the command was not sent.',
   },
   action: {
     power: {
