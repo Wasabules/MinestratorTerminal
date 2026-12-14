@@ -1440,10 +1440,12 @@ impl Core {
     }
 
     /// **Restaure** un snapshot sur un serveur (DESTRUCTIF). Renvoie l'`job_id` asynchrone.
-    pub async fn restore_snapshot(&self, snapshot_id: i64, server_id: i64) -> Result<i64> {
+    /// `keep_excluded` : laisse en place les fichiers que les sauvegardes excluent (journaux,
+    /// verrous, `.bak`…) au lieu de les effacer.
+    pub async fn restore_snapshot(&self, snapshot_id: i64, server_id: i64, keep_excluded: bool) -> Result<i64> {
         let token = self.token()?;
         let user_id = self.user_id().await?;
-        self.api.restore_snapshot(&token, user_id, snapshot_id, server_id).await
+        self.api.restore_snapshot(&token, user_id, snapshot_id, server_id, keep_excluded).await
     }
 
     /// Lien de téléchargement signé d'un snapshot (24 h ; offre payante active requise). Jeton
@@ -1461,9 +1463,10 @@ impl Core {
         self.api.delete_snapshot(&token, user_id, snapshot_id).await
     }
 
-    /// **Restaure** un backup quotidien sur un serveur (DESTRUCTIF).
-    pub async fn restore_backup(&self, server_id: i64, backup_id: i64) -> Result<()> {
-        self.api.restore_backup(&self.token()?, server_id, backup_id).await
+    /// **Restaure** un backup quotidien sur un serveur (DESTRUCTIF). `keep_excluded` : voir
+    /// [`Self::restore_snapshot`].
+    pub async fn restore_backup(&self, server_id: i64, backup_id: i64, keep_excluded: bool) -> Result<()> {
+        self.api.restore_backup(&self.token()?, server_id, backup_id, keep_excluded).await
     }
 
     /// Lien de téléchargement signé d'un backup quotidien (24 h). Jeton porteur : à ouvrir,

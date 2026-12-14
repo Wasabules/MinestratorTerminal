@@ -385,8 +385,9 @@ export const api = {
 
   // --- Sauvegardes ---
   listBackups: (id: number) => invoke<Backup[]>("list_backups", { id }),
-  restoreBackup: (serverId: number, backupId: number) =>
-    invoke<void>("restore_backup", { serverId, backupId }),
+  /** DESTRUCTIF. `keepExcluded` garde les fichiers que les sauvegardes excluent (journaux, verrous…). */
+  restoreBackup: (serverId: number, backupId: number, keepExcluded = false) =>
+    invoke<void>("restore_backup", { serverId, backupId, keepExcluded }),
   /** Lien signé (24 h) d'un backup quotidien. Jeton porteur : à ouvrir, jamais à afficher. */
   backupDownloadLink: (serverId: number, backupId: number) =>
     invoke<string>("backup_download_link", { serverId, backupId }),
@@ -395,8 +396,8 @@ export const api = {
   listSnapshots: () => invoke<Snapshot[]>("list_snapshots"),
   createSnapshot: (serverId: number, name: string) =>
     invoke<number>("create_snapshot", { serverId, name }),
-  restoreSnapshot: (snapshotId: number, serverId: number) =>
-    invoke<number>("restore_snapshot", { snapshotId, serverId }),
+  restoreSnapshot: (snapshotId: number, serverId: number, keepExcluded = false) =>
+    invoke<number>("restore_snapshot", { snapshotId, serverId, keepExcluded }),
   deleteSnapshot: (snapshotId: number) => invoke<number>("delete_snapshot", { snapshotId }),
 
   // --- Auto-update (mobile) ---

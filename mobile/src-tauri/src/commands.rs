@@ -633,13 +633,15 @@ pub async fn list_backups(core: State<'_, Arc<Core>>, id: i64) -> Result<Vec<Bac
     core.list_backups(id).await
 }
 
+/// `keep_excluded` : garde les fichiers que les sauvegardes excluent (journaux, verrous…).
 #[tauri::command]
 pub async fn restore_backup(
     core: State<'_, Arc<Core>>,
     server_id: i64,
     backup_id: i64,
+    keep_excluded: bool,
 ) -> Result<(), Error> {
-    core.restore_backup(server_id, backup_id).await
+    core.restore_backup(server_id, backup_id, keep_excluded).await
 }
 
 /// Lien signé (24 h) de téléchargement d'un backup quotidien. Jeton porteur : le front l'ouvre
@@ -672,8 +674,9 @@ pub async fn restore_snapshot(
     core: State<'_, Arc<Core>>,
     snapshot_id: i64,
     server_id: i64,
+    keep_excluded: bool,
 ) -> Result<i64, Error> {
-    core.restore_snapshot(snapshot_id, server_id).await
+    core.restore_snapshot(snapshot_id, server_id, keep_excluded).await
 }
 
 /// Lien signé (24 h) de téléchargement d'un snapshot (offre payante active requise).

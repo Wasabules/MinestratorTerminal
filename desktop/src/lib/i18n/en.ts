@@ -445,6 +445,8 @@ export const en: Dict = {
     API_SERVER_NOT_RUNNING: 'The server is stopped: the command was not sent.',
     API_SNAPSHOT_NOT_READY: 'This snapshot is not finished yet.',
     API_ARCHIVE_NEED_PAID_OFFER: 'An active paid plan is required on the account.',
+    API_BACKUP_ALREADY_IN_PROGRESS: 'A restore is already running on this server.',
+    API_SMART_BACKUP_MAINTENANCE: 'The backup system is under maintenance: try again later.',
   },
   action: {
     power: {
@@ -1237,6 +1239,9 @@ export const en: Dict = {
     downloadOpened: 'Download opened in the browser (link valid for 24 h).',
     downloadForbidden:
       'Download refused: it needs an active paid plan, or the permission to download backups for a sub-user.',
+    keepExcluded: 'Keep excluded files',
+    keepExcludedHint:
+      'Logs, locks, .bak files…: backups do not contain them, and the restore deletes them unless this box is checked.',
   },
   settings: {
     title: 'Settings',

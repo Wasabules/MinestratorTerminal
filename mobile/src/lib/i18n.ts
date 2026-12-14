@@ -79,6 +79,7 @@ const fr: Dict = {
   "backups.downloadOpened": "Téléchargement ouvert dans le navigateur (lien valable 24 h).",
   "backups.downloadForbidden":
     "Téléchargement refusé : il demande une offre payante active, ou la permission de télécharger les sauvegardes pour un sous-utilisateur.",
+  "backups.keepExcluded": "Garder les fichiers exclus (journaux, verrous, .bak…), effacés sinon",
 
   "status.running": "En ligne",
   "status.offline": "Hors ligne",
@@ -587,6 +588,7 @@ const en: Dict = {
   "backups.downloadOpened": "Download opened in the browser (link valid for 24 h).",
   "backups.downloadForbidden":
     "Download refused: it needs an active paid plan, or the permission to download backups for a sub-user.",
+  "backups.keepExcluded": "Keep excluded files (logs, locks, .bak…), deleted otherwise",
   "settings.checkUpdate": "Check for updates",
   "settings.checking": "Checking…",
   "settings.upToDate": "Up to date.",

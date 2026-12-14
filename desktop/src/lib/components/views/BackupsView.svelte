@@ -19,6 +19,8 @@
   // Clé de l'action destructive en attente de confirmation (2 temps) et de celle en cours.
   let pending = $state<string | null>(null);
   let busy = $state<string | null>(null);
+  // Option de la restauration armée : garder les fichiers que les sauvegardes excluent.
+  let keepExcluded = $state(false);
   // Lien de téléchargement en cours de demande (clé de la ligne).
   let downloading = $state<string | null>(null);
   let flash = $state<string | null>(null);
@@ -110,6 +112,7 @@
   async function run(key: string, fn: () => Promise<unknown>, okMsg: string) {
     if (pending !== key) {
       pending = key;
+      keepExcluded = false; // chaque restauration repart de l'option par défaut
       return;
     }
     pending = null;
@@ -236,8 +239,10 @@
                     `rs-${id}`,
                     t('backups.restore'),
                     t('backups.restoreConfirm'),
-                    () => api.restoreSnapshot(id, serverId),
-                    t('backups.restoreStarted')
+                    () => api.restoreSnapshot(id, serverId, keepExcluded),
+                    t('backups.restoreStarted'),
+                    undefined,
+                    true
                   )}
                   {@render danger(
                     `ds-${id}`,
@@ -278,8 +283,10 @@
                   `rb-${b.id}`,
                   t('backups.restore'),
                   t('backups.restoreConfirm'),
-                  () => api.restoreBackup(serverId, b.id),
-                  t('backups.restoreStarted')
+                  () => api.restoreBackup(serverId, b.id, keepExcluded),
+                  t('backups.restoreStarted'),
+                  undefined,
+                  true
                 )}
               </div>
             </div>
@@ -307,15 +314,23 @@
   </button>
 {/snippet}
 
-<!-- Bouton d'action destructive à confirmation en 2 temps (rouge « ⚠ … ? » au 1er clic). -->
+<!-- Bouton d'action destructive à confirmation en 2 temps (rouge « ⚠ … ? » au 1er clic).
+     `keepOption` : restauration, qui propose de garder les fichiers exclus une fois armée. -->
 {#snippet danger(
   key: string,
   label: string,
   confirmLabel: string,
   fn: () => Promise<unknown>,
   okMsg: string,
-  icon?: string
+  icon?: string,
+  keepOption = false
 )}
+  {#if pending === key && keepOption}
+    <label class="keep" title={t('backups.keepExcludedHint')}>
+      <input type="checkbox" bind:checked={keepExcluded} />
+      {t('backups.keepExcluded')}
+    </label>
+  {/if}
   {#if pending === key}
     <button class="mini cancel" onclick={() => (pending = null)} aria-label={t('backups.cancel')}>
       <Icon name="x" size={14} />
@@ -494,6 +509,15 @@
   }
   .mini.cancel {
     padding: 5px 8px;
+  }
+  .keep {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--text-muted);
+    cursor: pointer;
+    white-space: nowrap;
   }
   .toast {
     position: absolute;

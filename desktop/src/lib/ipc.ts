@@ -704,12 +704,15 @@ export const api = {
   /** Crée un snapshot du serveur. Renvoie l'id du job asynchrone. */
   createSnapshot: (serverId: number, name: string) =>
     invoke<number>('create_snapshot', { serverId, name }),
-  /** DESTRUCTIF : restaure un snapshot sur un serveur. Renvoie l'id du job. */
-  restoreSnapshot: (snapshotId: number, serverId: number) =>
-    invoke<number>('restore_snapshot', { snapshotId, serverId }),
-  /** DESTRUCTIF : restaure un backup quotidien sur un serveur. */
-  restoreBackup: (serverId: number, backupId: number) =>
-    invoke<void>('restore_backup', { serverId, backupId }),
+  /**
+   * DESTRUCTIF : restaure un snapshot sur un serveur. Renvoie l'id du job. `keepExcluded` garde
+   * les fichiers que les sauvegardes excluent (journaux, verrous…), effacés sinon.
+   */
+  restoreSnapshot: (snapshotId: number, serverId: number, keepExcluded = false) =>
+    invoke<number>('restore_snapshot', { snapshotId, serverId, keepExcluded }),
+  /** DESTRUCTIF : restaure un backup quotidien sur un serveur (`keepExcluded` : idem). */
+  restoreBackup: (serverId: number, backupId: number, keepExcluded = false) =>
+    invoke<void>('restore_backup', { serverId, backupId, keepExcluded }),
   /** Lien signé (24 h) d'un backup quotidien. Jeton porteur : à ouvrir, jamais à afficher. */
   backupDownloadLink: (serverId: number, backupId: number) =>
     invoke<string>('backup_download_link', { serverId, backupId }),

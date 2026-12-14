@@ -835,20 +835,22 @@ impl ApiClient {
     }
 
     /// **Restaure** un snapshot sur un serveur (DESTRUCTIF : écrase l'état actuel). `job_id` async.
+    /// `keep_excluded` : laisse sur le serveur les fichiers que les sauvegardes excluent
+    /// (journaux, verrous, `.bak`…), effacés sinon.
     pub async fn restore_snapshot(
         &self,
         token: &str,
         user_id: i64,
         snapshot_id: i64,
         server_id: i64,
+        keep_excluded: bool,
     ) -> Result<i64> {
-        self.send_job(
-            reqwest::Method::PUT,
-            token,
-            &format!("/user/{user_id}/snapshot"),
-            &serde_json::json!({ "id_snapshot": snapshot_id, "id_server": server_id }),
-        )
-        .await
+        let body = restore_body(
+            serde_json::json!({ "id_snapshot": snapshot_id, "id_server": server_id }),
+            keep_excluded,
+        );
+        self.send_job(reqwest::Method::PUT, token, &format!("/user/{user_id}/snapshot"), &body)
+            .await
     }
 
     /// Lien de téléchargement signé d'un snapshot, valable 24 h. Exige une offre payante active
@@ -875,13 +877,16 @@ impl ApiClient {
     }
 
     /// **Restaure** un backup quotidien sur un serveur (DESTRUCTIF : écrase l'état actuel).
-    pub async fn restore_backup(&self, token: &str, server_id: i64, backup_id: i64) -> Result<()> {
-        self.put_ok(
-            token,
-            &format!("/server/{server_id}/backup"),
-            &serde_json::json!({ "id_backup": backup_id }),
-        )
-        .await
+    /// `keep_excluded` : voir [`Self::restore_snapshot`].
+    pub async fn restore_backup(
+        &self,
+        token: &str,
+        server_id: i64,
+        backup_id: i64,
+        keep_excluded: bool,
+    ) -> Result<()> {
+        let body = restore_body(serde_json::json!({ "id_backup": backup_id }), keep_excluded);
+        self.put_ok(token, &format!("/server/{server_id}/backup"), &body).await
     }
 
     /// Lien de téléchargement signé d'un backup quotidien, valable 24 h (`410` ensuite).
@@ -1058,6 +1063,15 @@ impl ApiClient {
     }
 }
 
+/// Corps d'une restauration : `keep_excluded` n'est envoyé que s'il est demandé, pour que la
+/// requête par défaut reste celle d'avant l'option.
+fn restore_body(mut body: Value, keep_excluded: bool) -> Value {
+    if keep_excluded {
+        body["keep_excluded"] = Value::Bool(true);
+    }
+    body
+}
+
 /// Extrait `data.job_id` d'une enveloppe (les opérations async de MineStrator le renvoient) ; 0 sinon.
 /// Chemin d'une base de données d'une MyBox.
 fn mybox_database_path(mybox_id: i64, database_id: i64) -> String {
@@ -1133,6 +1147,13 @@ mod tests {
         // Corps illisible (page HTML d'un proxy) : le statut suffit.
         assert!(matches!(envelope(401, "<html>401</html>").await, Err(Error::Unauthorized)));
         assert!(matches!(envelope(429, "").await, Err(Error::RateLimited)));
+    }
+
+    #[test]
+    fn restore_body_sends_keep_excluded_only_when_asked() {
+        let base = || json!({ "id_backup": 7 });
+        assert_eq!(restore_body(base(), false), json!({ "id_backup": 7 }));
+        assert_eq!(restore_body(base(), true), json!({ "id_backup": 7, "keep_excluded": true }));
     }
 
     #[tokio::test]

@@ -1338,7 +1338,8 @@ async fn dispatch_inner(core: &Core, name: &str, args: Value) -> Result<String, 
         "restore_snapshot" => {
             let snapshot_id = req_i64(&args, "snapshot_id")?;
             let server = req_i64(&args, "server_id")?;
-            let job = core.restore_snapshot(snapshot_id, server).await.map_err(es)?;
+            let keep = args.get("keep_excluded").and_then(|v| v.as_bool()).unwrap_or(false);
+            let job = core.restore_snapshot(snapshot_id, server, keep).await.map_err(es)?;
             Ok(format!(
                 "Restauration du snapshot #{snapshot_id} lancée sur le serveur {server} (job #{job}) — l'état actuel va être écrasé."
             ))
@@ -1347,7 +1348,8 @@ async fn dispatch_inner(core: &Core, name: &str, args: Value) -> Result<String, 
         "restore_backup" => {
             let server = req_i64(&args, "server_id")?;
             let backup_id = req_i64(&args, "backup_id")?;
-            core.restore_backup(server, backup_id).await.map_err(es)?;
+            let keep = args.get("keep_excluded").and_then(|v| v.as_bool()).unwrap_or(false);
+            core.restore_backup(server, backup_id, keep).await.map_err(es)?;
             Ok(format!(
                 "Restauration du backup #{backup_id} lancée sur le serveur {server} — l'état actuel va être écrasé."
             ))

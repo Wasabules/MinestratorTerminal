@@ -25,8 +25,8 @@
 
   type Modal =
     | { kind: "create"; value: string }
-    | { kind: "restore-backup"; id: number; label: string }
-    | { kind: "restore-snapshot"; id: number; label: string }
+    | { kind: "restore-backup"; id: number; label: string; keep: boolean }
+    | { kind: "restore-snapshot"; id: number; label: string; keep: boolean }
     | { kind: "delete-snapshot"; id: number; label: string };
   let modal = $state<Modal | null>(null);
   // Lien de téléchargement en cours de demande (clé de la ligne).
@@ -67,10 +67,10 @@
         flash(t("backups.done"));
         setTimeout(load, 2000);
       } else if (m.kind === "restore-backup") {
-        await api.restoreBackup(serverId, m.id);
+        await api.restoreBackup(serverId, m.id, m.keep);
         flash(t("backups.done"));
       } else if (m.kind === "restore-snapshot") {
-        await api.restoreSnapshot(m.id, serverId);
+        await api.restoreSnapshot(m.id, serverId, m.keep);
         flash(t("backups.done"));
       } else if (m.kind === "delete-snapshot") {
         await api.deleteSnapshot(m.id);
@@ -150,7 +150,7 @@
                   aria-label={t("backups.download")}><Icon name="download" size={18} /></button>
                 <button
                   class="act"
-                  onclick={() => (modal = { kind: "restore-snapshot", id, label: s.name })}
+                  onclick={() => (modal = { kind: "restore-snapshot", id, label: s.name, keep: false })}
                   aria-label={t("backups.restore")}><Icon name="restart" size={18} /></button>
                 <button
                   class="act danger"
@@ -189,7 +189,7 @@
                 aria-label={t("backups.download")}><Icon name="download" size={18} /></button>
               <button
                 class="act"
-                onclick={() => (modal = { kind: "restore-backup", id: b.id, label: b.date })}
+                onclick={() => (modal = { kind: "restore-backup", id: b.id, label: b.date, keep: false })}
                 aria-label={t("backups.restore")}><Icon name="restart" size={18} /></button>
             </li>
           {/each}
@@ -214,6 +214,12 @@
         {modal.kind === "delete-snapshot" ? t("backups.confirmDelete") : t("backups.confirmRestore")}
         {#if modal.label}<br /><span class="dim selectable">« {modal.label} »</span>{/if}
       </p>
+      {#if modal.kind === "restore-backup" || modal.kind === "restore-snapshot"}
+        <label class="keep">
+          <input type="checkbox" bind:checked={modal.keep} />
+          <span>{t("backups.keepExcluded")}</span>
+        </label>
+      {/if}
       <div class="dacts">
         <button onclick={() => (modal = null)}>{t("backups.cancel")}</button>
         <button class="primary" class:danger={modal.kind === "delete-snapshot"} onclick={confirmModal}>
@@ -381,6 +387,21 @@
   .dialog input:focus {
     border-color: var(--brand-primary);
     box-shadow: var(--ring);
+  }
+  .keep {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+  /* Plus spécifique que `.dialog input` (champ texte) : une simple case à cocher. */
+  .dialog .keep input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    accent-color: var(--brand-primary);
   }
   .dacts {
     display: flex;

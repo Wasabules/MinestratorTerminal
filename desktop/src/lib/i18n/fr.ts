@@ -447,6 +447,8 @@ export const fr = {
     API_SERVER_NOT_RUNNING: 'Le serveur est arrêté : la commande n’a pas été envoyée.',
     API_SNAPSHOT_NOT_READY: 'Ce snapshot n’est pas encore terminé.',
     API_ARCHIVE_NEED_PAID_OFFER: 'Il faut une offre payante active sur le compte.',
+    API_BACKUP_ALREADY_IN_PROGRESS: 'Une restauration est déjà en cours sur ce serveur.',
+    API_SMART_BACKUP_MAINTENANCE: 'Le système de sauvegarde est en maintenance : réessaie plus tard.',
   },
   // Actions du journal d'audit (`power.restart`…) : imbriquées, `t()` découpe la clé sur les points.
   action: {
@@ -1247,6 +1249,9 @@ export const fr = {
     downloadOpened: 'Téléchargement ouvert dans le navigateur (lien valable 24 h).',
     downloadForbidden:
       'Téléchargement refusé : il demande une offre payante active, ou la permission de télécharger les sauvegardes pour un sous-utilisateur.',
+    keepExcluded: 'Garder les fichiers exclus',
+    keepExcludedHint:
+      'Journaux, verrous, fichiers .bak… : les sauvegardes ne les contiennent pas, et la restauration les efface sauf si cette case est cochée.',
   },
   settings: {
     title: 'Réglages',
