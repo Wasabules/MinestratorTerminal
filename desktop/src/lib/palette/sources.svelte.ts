@@ -20,6 +20,7 @@ import { serverRuntime } from '#lib/servers/runtime.svelte.ts';
 import {
   availablePowerActions,
   isDisruptivePower,
+  POWER_ICONS,
   powerBlocked,
   powerWarning,
 } from '#lib/servers/power.ts';
@@ -130,15 +131,6 @@ function serverEntry(s: PaletteServer): PaletteEntry {
     page: () => serverPage(s.id, s.name),
   };
 }
-
-const POWER_ICONS: Record<PowerAction, string> = {
-  start: 'play',
-  stop: 'square',
-  stop10: 'square',
-  restart: 'refresh-cw',
-  restart10: 'refresh-cw',
-  kill: 'skull',
-};
 
 function powerEntry(s: PaletteServer, action: PowerAction): PaletteEntry {
   const blocked = powerBlocked(s.item.status);

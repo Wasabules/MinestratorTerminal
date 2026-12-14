@@ -9,6 +9,16 @@
     type BiomeKey,
   } from '#lib/servers/colors.svelte.ts';
   import { serverRuntime } from '#lib/servers/runtime.svelte.ts';
+  import {
+    availablePowerActions,
+    isDisruptivePower,
+    POWER_ICONS,
+    powerBlocked,
+    powerWarning,
+  } from '#lib/servers/power.ts';
+  import { knownServers } from '#lib/games/capabilities.svelte.ts';
+  import { api, humanizeError } from '#lib/ipc.ts';
+  import type { PowerAction } from '#lib/types.ts';
   import { runtimeMeta } from '#lib/status.ts';
   import { isCompactTabs } from '#lib/tabs/mode.svelte.ts';
   import { detachTab, isPointerOutsideWindow } from '#lib/windows.ts';
@@ -17,33 +27,72 @@
   import BiomeBlock from './BiomeBlock.svelte';
   import BiomeLandscape from './BiomeLandscape.svelte';
 
-  type Menu = { x: number; y: number; tab: ServerTab };
+  /**
+   * Menu d'un serveur. `tab` : onglet visé par un clic droit (actions d'onglet en plus) ; `null`
+   * depuis la tête du groupe (nom du serveur, chevron) : actions du serveur seulement.
+   */
+  type Menu = { x: number; y: number; serverId: number; serverName: string; tab: ServerTab | null };
   let menu = $state<Menu | null>(null);
+  let ctxEl = $state<HTMLElement | undefined>();
   // Mode compact : onglets réduits aux icônes de vue (le nom du serveur reste en tête de groupe).
   const compact = $derived(isCompactTabs());
 
-  /** Dimensions approximatives du menu, pour le garder dans la fenêtre. */
+  /** Largeur du menu, pour le garder dans la fenêtre (sa hauteur est mesurée une fois affiché). */
   const MENU_W = 304;
-  const MENU_H = 430;
 
-  function openMenuAt(x: number, y: number, tab: ServerTab) {
-    menu = {
-      x: Math.max(8, Math.min(x, window.innerWidth - MENU_W - 8)),
-      y: Math.max(8, Math.min(y, window.innerHeight - MENU_H - 8)),
-      tab,
-    };
+  function openMenuAt(x: number, y: number, serverId: number, serverName: string, tab: ServerTab | null) {
+    armed = null;
+    powerBusy = null;
+    powerError = null;
+    menu = { x: Math.max(8, Math.min(x, window.innerWidth - MENU_W - 8)), y: Math.max(8, y), serverId, serverName, tab };
   }
   function openMenu(event: MouseEvent, tab: ServerTab) {
     event.preventDefault();
-    openMenuAt(event.clientX, event.clientY, tab);
+    openMenuAt(event.clientX, event.clientY, tab.serverId, tab.serverName, tab);
   }
-  /** Le chevron de la tête de groupe ouvre le même menu que le clic droit, sous lui. */
-  function openMenuFrom(event: MouseEvent, tab: ServerTab) {
-    const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    openMenuAt(r.left, r.bottom + 4, tab);
+  /** Menu du serveur depuis sa tête de groupe : sous le chevron, ou au point du clic droit. */
+  function openServerMenu(event: MouseEvent, serverId: number, serverName: string, below: boolean) {
+    event.preventDefault();
+    if (below) {
+      const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      openMenuAt(r.left, r.bottom + 4, serverId, serverName, null);
+    } else {
+      openMenuAt(event.clientX, event.clientY, serverId, serverName, null);
+    }
   }
   function closeMenu() {
     menu = null;
+  }
+  // Une fois le menu affiché, le remonte s'il déborde en bas (sa hauteur dépend de son contenu).
+  $effect(() => {
+    if (!menu || !ctxEl) return;
+    const maxY = window.innerHeight - ctxEl.offsetHeight - 8;
+    if (menu.y > maxY) menu.y = Math.max(8, maxY);
+  });
+
+  // --- Actions rapides (alimentation) du menu ---
+  // Une action qui interrompt le serveur se confirme d'un second clic : un menu se clique vite.
+  let armed = $state<PowerAction | null>(null);
+  let powerBusy = $state<PowerAction | null>(null);
+  let powerError = $state<string | null>(null);
+
+  async function power(serverId: number, action: PowerAction) {
+    if (powerBusy) return;
+    if (isDisruptivePower(action) && armed !== action) {
+      armed = action;
+      return;
+    }
+    armed = null;
+    powerBusy = action;
+    powerError = null;
+    try {
+      await api.powerAction(serverId, action);
+      closeMenu();
+    } catch (e) {
+      powerError = humanizeError(e);
+    } finally {
+      powerBusy = null;
+    }
   }
   function run(fn: () => void) {
     fn();
@@ -61,13 +110,15 @@
   let drag = $state<{ id: string; startX: number; moved: boolean } | null>(null);
   let dropIndex = $state<number | null>(null);
 
+  // Index À PLAT (dans `tabs.tabs`) : les Aperçus n'ont pas d'élément dans la barre, chaque onglet
+  // dessiné porte donc son index dans `data-index`.
   function computeDropIndex(clientX: number): number {
     const els = Array.from(bar.querySelectorAll<HTMLElement>('.tab'));
-    for (let i = 0; i < els.length; i++) {
-      const r = els[i].getBoundingClientRect();
-      if (clientX < r.left + r.width / 2) return Math.max(1, i);
+    for (const el of els) {
+      const r = el.getBoundingClientRect();
+      if (clientX < r.left + r.width / 2) return Math.max(1, Number(el.dataset.index));
     }
-    return els.length; // après le dernier onglet
+    return tabs.tabs.length; // après le dernier onglet
   }
 
   function onPointerDown(event: PointerEvent, tab: Tab) {
@@ -172,8 +223,8 @@
 {#snippet tabEl(tab: Tab, index: number)}
   <div
     class="tab"
+    data-index={index}
     class:active={tab.id === tabs.activeId}
-    class:on-banner={tab.kind === 'server' && tab.view === 'overview'}
     class:drop-before={drag?.moved && dropIndex === index}
     class:dragging={drag?.moved && drag?.id === tab.id}
   >
@@ -214,14 +265,19 @@
     {#if unit.type === 'group'}
       {@const b = serverBiome(unit.serverId)}
       {@const grt = serverRuntime(unit.serverId)}
-      {@const first = unit.entries[0].tab}
+      <!-- L'Aperçu n'a pas d'onglet : la tête du groupe l'ouvre et s'allume quand il est affiché. -->
+      {@const overview = unit.entries.find((e) => e.tab.view === 'overview')}
+      {@const pages = unit.entries.filter((e) => e.tab.view !== 'overview')}
+      {@const onOverview = overview !== undefined && overview.tab.id === tabs.activeId}
       <div class="tgroup biome" style={biomeVars(b)}>
-        <div class="ghead">
+        <div class="ghead" class:active={onOverview} class:solo={pages.length === 0}>
           <button
             class="gname"
-            title={unit.serverName}
-            onclick={() => tabs.activate(first.id)}
-            oncontextmenu={(e) => openMenu(e, first)}
+            role="tab"
+            aria-selected={onOverview}
+            title={`${unit.serverName} · ${t('view.overview')}`}
+            onclick={() => tabs.focusOrOpen(unit.serverId, unit.serverName, 'overview')}
+            oncontextmenu={(e) => openServerMenu(e, unit.serverId, unit.serverName, false)}
           >
             <span class="gblock">
               <BiomeBlock biome={b} size={14} />
@@ -237,10 +293,19 @@
             class="gcaret"
             aria-label={t('tab.menu', { name: unit.serverName })}
             title={t('tab.menu', { name: unit.serverName })}
-            onclick={(e) => openMenuFrom(e, first)}>▾</button
+            onclick={(e) => openServerMenu(e, unit.serverId, unit.serverName, true)}>▾</button
           >
+          <!-- Aperçu seul (aucune autre page ouverte) : la tête porte la fermeture du serveur. -->
+          {#if pages.length === 0}
+            <button
+              class="tab-close"
+              title={t('tab.closeServer')}
+              aria-label={t('tab.closeServer')}
+              onclick={() => tabs.closeServer(unit.serverId)}>×</button
+            >
+          {/if}
         </div>
-        {#each unit.entries as e (e.tab.id)}
+        {#each pages as e (e.tab.id)}
           {@render tabEl(e.tab, e.index)}
         {/each}
       </div>
@@ -259,21 +324,50 @@
 
 {#if menu}
   {@const m = menu}
-  {@const current = serverBiome(m.tab.serverId)}
-  {@const chosen = hasChosenBiome(m.tab.serverId)}
+  {@const current = serverBiome(m.serverId)}
+  {@const chosen = hasChosenBiome(m.serverId)}
+  {@const item = knownServers().find((s) => s.id === m.serverId)}
+  {@const blocked = item !== undefined && powerBlocked(item.status)}
+  {@const warning = armed
+    ? powerWarning(armed, { restartWarning: item?.restart_warning, stopWarning: item?.stop_warning })
+    : null}
   <button class="backdrop" aria-label={t('common.close')} onclick={closeMenu}></button>
-  <div class="ctx" style="left: {m.x}px; top: {m.y}px" role="menu">
-    <button class="citem" onclick={() => run(() => tabs.close(m.tab.id))}>{t('tab.close')}</button>
-    <button class="citem" onclick={() => run(() => tabs.closeOthers(m.tab.id))}>{t('tab.closeOthers')}</button>
-    <button class="citem" onclick={() => run(() => tabs.closeRight(m.tab.id))}>{t('tab.closeRight')}</button>
-    <button class="citem" onclick={() => run(() => tabs.closeLeft(m.tab.id))}>{t('tab.closeLeft')}</button>
+  <div class="ctx" style="left: {m.x}px; top: {m.y}px" role="menu" bind:this={ctxEl}>
+    {#if m.tab}
+      {@const mt = m.tab}
+      <button class="citem" onclick={() => run(() => tabs.close(mt.id))}>{t('tab.close')}</button>
+      <button class="citem" onclick={() => run(() => tabs.closeOthers(mt.id))}>{t('tab.closeOthers')}</button>
+      <button class="citem" onclick={() => run(() => tabs.closeRight(mt.id))}>{t('tab.closeRight')}</button>
+      <button class="citem" onclick={() => run(() => tabs.closeLeft(mt.id))}>{t('tab.closeLeft')}</button>
+      <div class="csep"></div>
+      <button class="citem" onclick={() => { closeMenu(); void detach(mt); }}>{t('tab.detach')}</button>
+    {/if}
+    <button class="citem" onclick={() => run(() => tabs.closeServer(m.serverId))}>{t('tab.closeServer')}</button>
     <div class="csep"></div>
-    <button class="citem" onclick={() => { closeMenu(); void detach(m.tab); }}>{t('tab.detach')}</button>
+    <!-- Actions rapides : mêmes actions et garde-fous que les boutons des vues et la palette. -->
+    <div class="clabel"><span>{t('tab.quickActions')}</span></div>
+    <div class="powers" role="group" aria-label={t('tab.quickActions')}>
+      {#each availablePowerActions(serverRuntime(m.serverId)) as action (action)}
+        <button
+          class="pitem"
+          class:danger={action === 'kill'}
+          class:armed={armed === action}
+          disabled={blocked || powerBusy !== null}
+          onclick={() => void power(m.serverId, action)}
+        >
+          {#if powerBusy === action}<span class="spinner"></span>{:else}<Icon name={POWER_ICONS[action]} size={14} />{/if}
+          <span>{armed === action ? t('tab.powerConfirm', { action: t(`power.${action}`) }) : t(`power.${action}`)}</span>
+        </button>
+      {/each}
+    </div>
+    {#if warning}<p class="cnote">{warning}</p>{/if}
+    {#if blocked}<p class="cnote">{t('tab.powerBlocked')}</p>{/if}
+    {#if powerError}<p class="cnote err">{powerError}</p>{/if}
     <div class="csep"></div>
     <div class="clabel">
       <span>{t('tab.biome')}</span>
       {#if chosen}
-        <button class="cauto" title={t('tab.biomeAutoHint')} onclick={() => chooseBiome(m.tab.serverId, null)}>
+        <button class="cauto" title={t('tab.biomeAutoHint')} onclick={() => chooseBiome(m.serverId, null)}>
           {t('tab.biomeAuto')}
         </button>
       {/if}
@@ -285,9 +379,9 @@
           class:sel={current.key === bio.key}
           style="--sel: {bio.accent}; --sel-l: {bio.accentLight}"
           aria-pressed={current.key === bio.key}
-          onclick={() => chooseBiome(m.tab.serverId, bio.key)}
+          onclick={() => chooseBiome(m.serverId, bio.key)}
         >
-          <BiomeLandscape biome={bio} seed={m.tab.serverId} height={36} pixel={3} />
+          <BiomeLandscape biome={bio} seed={m.serverId} height={36} pixel={3} />
           <span class="bname">{t(`biome.${bio.key}`)}</span>
         </button>
       {/each}
@@ -337,15 +431,6 @@
     background: var(--bg);
     margin-top: 2px;
     border-radius: calc(var(--radius-tab) - 2px) calc(var(--radius-tab) - 2px) 0 0;
-  }
-  /* Aperçu : la page commence par le paysage du biome (sombre dans les deux thèmes) ; l'onglet
-     actif prend la couleur de son ciel pour s'y fondre. */
-  .tab.active.on-banner {
-    background: var(--b-soft);
-  }
-  .tab.active.on-banner .tab-main,
-  .tab.active.on-banner .tab-close {
-    color: #f1f5f3;
   }
   /* Filet entre deux onglets inactifs voisins. */
   .tab:not(.active) + .tab:not(.active)::after {
@@ -438,6 +523,22 @@
     align-items: center;
     padding: 2px 4px 0 6px;
   }
+  /* Aperçu affiché : la page commence par le paysage du biome (sombre dans les deux thèmes) ; la
+     tête du groupe prend la couleur de son ciel pour s'y fondre, comme un onglet actif. */
+  .ghead.active {
+    background: var(--b-soft);
+    margin-top: 2px;
+    padding-top: 0;
+    border-radius: calc(var(--radius-tab) - 2px) calc(var(--radius-tab) - 2px) 0 0;
+  }
+  .ghead.active .gname,
+  .ghead.active .gcaret,
+  .ghead.active .tab-close {
+    color: #f1f5f3;
+  }
+  .ghead.solo {
+    padding-right: 0;
+  }
   .gname {
     display: flex;
     align-items: center;
@@ -506,6 +607,8 @@
     position: fixed;
     z-index: 41;
     width: 304px;
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
     background: var(--elevated);
     border: 1px solid var(--border);
     border-radius: var(--radius);
@@ -552,6 +655,63 @@
   }
   .cauto:hover {
     text-decoration: underline;
+  }
+  /* Actions rapides : grille de boutons compacts (icône + libellé). */
+  .powers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 2px 6px 4px;
+  }
+  .pitem {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    padding: 6px 9px;
+    text-align: left;
+  }
+  .pitem span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pitem:hover:not(:disabled) {
+    background: var(--hover);
+  }
+  .pitem:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .pitem.danger {
+    color: var(--state-danger);
+  }
+  /* Armée (second clic pour confirmer) : rouge plein, comme les actions destructives ailleurs. */
+  .pitem.armed {
+    background: var(--danger-bg);
+    border-color: var(--danger-bg);
+    color: var(--danger-ink);
+  }
+  .pitem .spinner {
+    width: 12px;
+    height: 12px;
+  }
+  .cnote {
+    margin: 2px 11px 4px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+  .cnote.err {
+    color: var(--state-danger);
   }
   .biomes {
     display: grid;

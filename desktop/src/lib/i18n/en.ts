@@ -688,6 +688,10 @@ export const en: Dict = {
     biome: 'Biome',
     biomeAuto: 'Automatic',
     biomeAutoHint: 'Go back to the biome derived from the server id',
+    closeServer: 'Close all of this server’s tabs',
+    quickActions: 'Quick actions',
+    powerConfirm: 'Confirm: {action}',
+    powerBlocked: 'The server accepts no power action in its current state.',
   },
   biome: {
     forest: 'Forest',

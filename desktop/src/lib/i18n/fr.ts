@@ -693,6 +693,10 @@ export const fr = {
     biome: 'Biome',
     biomeAuto: 'Automatique',
     biomeAutoHint: 'Revenir au biome tiré de l’identifiant du serveur',
+    closeServer: 'Fermer tous les onglets du serveur',
+    quickActions: 'Actions rapides',
+    powerConfirm: 'Confirmer : {action}',
+    powerBlocked: 'Le serveur n’accepte aucune action d’alimentation dans son état actuel.',
   },
   // Biomes des serveurs (charte « Biome ») : couleurs des onglets et paysage du tableau de bord.
   biome: {

@@ -4,7 +4,11 @@
  * Modèle : un onglet « Home » permanent (liste des serveurs) + N onglets serveur.
  * Un onglet serveur cible un couple (serveur, vue) — Console, SFTP, Aperçu…
  * Plusieurs onglets peuvent viser le **même** serveur et la **même** vue (doublons
- * autorisés), chacun avec son propre `id` d'instance.
+ * autorisés), chacun avec son propre `id` d'instance — sauf l'Aperçu, unique par serveur.
+ *
+ * L'Aperçu n'a pas d'onglet visible : la tête du groupe du serveur (son nom) le représente dans
+ * la barre. Il reste un onglet du store pour garder son panneau monté comme les autres.
+ * Un nouvel onglet d'un serveur déjà ouvert se range à la suite des siens (groupe soudé).
  *
  * Important : les panneaux inactifs restent montés (voir Workspace.svelte). Le store
  * ne gère donc que l'identité et l'ordre des onglets, pas leur cycle de vie interne
@@ -176,11 +180,55 @@ class TabManager {
     this.openNew(serverId, serverName, view);
   }
 
-  /** Ouvre toujours un nouvel onglet (autorise les doublons). */
+  /**
+   * Ouvre un nouvel onglet (doublons autorisés), sauf pour l'Aperçu, unique par serveur : celui
+   * qui existe est alors simplement activé.
+   */
   openNew(serverId: number, serverName: string, view: ServerView): void {
+    if (view === 'overview') {
+      const existing = this.overviewOf(serverId);
+      if (existing) {
+        this.activeId = existing.id;
+        return;
+      }
+    }
     const tab: ServerTab = { id: uid(), kind: 'server', serverId, serverName, view };
-    this.tabs.push(tab);
+    this.tabs.splice(this.insertIndex(serverId, view), 0, tab);
     this.activeId = tab.id;
+  }
+
+  /** Onglet Aperçu d'un serveur (sans onglet visible : la tête de son groupe le représente). */
+  overviewOf(serverId: number): ServerTab | undefined {
+    return this.tabs.find(
+      (t): t is ServerTab => t.kind === 'server' && t.serverId === serverId && t.view === 'overview'
+    );
+  }
+
+  /**
+   * Où ranger un nouvel onglet : à la suite des onglets déjà ouverts du serveur (l'Aperçu en tête
+   * de son groupe), pour qu'ils restent soudés ; à la fin s'il n'en a aucun.
+   */
+  private insertIndex(serverId: number, view: ServerView): number {
+    let first = -1;
+    let last = -1;
+    this.tabs.forEach((t, i) => {
+      if (t.kind !== 'server' || t.serverId !== serverId) return;
+      if (first === -1) first = i;
+      last = i;
+    });
+    if (last === -1) return this.tabs.length;
+    return view === 'overview' ? first : last + 1;
+  }
+
+  /** Ferme tous les onglets d'un serveur, son Aperçu compris. */
+  closeServer(serverId: number): void {
+    const first = this.tabs.findIndex((t) => t.kind === 'server' && t.serverId === serverId);
+    if (first === -1) return;
+    this.tabs = this.tabs.filter((t) => t.kind !== 'server' || t.serverId !== serverId);
+    if (!this.tabs.some((t) => t.id === this.activeId)) {
+      const next = this.tabs[first] ?? this.tabs[first - 1] ?? this.tabs[0];
+      this.activeId = next.id;
+    }
   }
 
   close(id: string): void {

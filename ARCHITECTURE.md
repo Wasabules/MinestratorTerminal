@@ -742,9 +742,15 @@ SFTP) quand on change d'onglet. Une route dédiée les démonterait.
 - **`tabs/tabs.svelte.ts`** — `TabManager` (store rune). Onglet **Home permanent** + N onglets, plus des
   onglets uniques **Réglages**, **Copilote**, **Notifications**, **MyBox** (`openMyboxes`) et
   **Réseau** (`openNetwork`). Un onglet serveur cible un couple `(serverId, view)`.
-  **Doublons autorisés** (`openNew` vs `focusOrOpen`), plus `close`/`closeOthers`/`closeLeft`/`closeRight`
-  et `moveTo` (réordonnancement par glisser). `ServerView` = `overview \| console \| sftp \| players \|
-  mods \| assistant \| backups \| automations \| settings`.
+  **Doublons autorisés** (`openNew` vs `focusOrOpen`), sauf l'**Aperçu**, unique par serveur et sans
+  onglet visible : la tête du groupe du serveur dans la `TabBar` (son nom) l'ouvre et s'allume quand il
+  est affiché ; il reste un onglet du store pour garder son panneau monté. Un nouvel onglet d'un serveur
+  déjà ouvert s'insère à la suite des siens (groupe soudé). Plus `close`/`closeOthers`/`closeLeft`/
+  `closeRight`, `closeServer` (tous les onglets d'un serveur) et `moveTo` (réordonnancement par glisser ;
+  la `TabBar` porte l'index à plat de chaque onglet dessiné dans `data-index`, les Aperçus n'ayant pas
+  d'élément). Le menu d'un serveur (chevron, clic droit) propose aussi ses **actions rapides**
+  d'alimentation, avec les garde-fous partagés de `servers/power.ts`. `ServerView` = `overview \| console
+  \| sftp \| players \| mods \| assistant \| backups \| automations \| settings`.
 - **`windows.ts`** — **fenêtres détachées** : `detachTab` ouvre une `WebviewWindow` (`/?detach=…`) ;
   chaque fenêtre est une instance indépendante avec son propre `TabManager`, l'auth étant partagée via le
   trousseau OS. `readDetachSpec` (dans `+page.svelte`) rouvre l'onglet demandé ; `isPointerOutsideWindow`

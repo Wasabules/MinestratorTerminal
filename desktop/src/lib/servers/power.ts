@@ -16,6 +16,16 @@ const STOPPED_ACTIONS: PowerAction[] = ['restart'];
 /** Ordre d'affichage quand les deux jeux d'actions sont proposés ensemble. */
 const ORDER: PowerAction[] = ['start', 'stop', 'restart', 'restart10', 'stop10', 'kill'];
 
+/** Icône (nom dans Icon.svelte) de chaque action, pour la palette et la barre d'onglets. */
+export const POWER_ICONS: Record<PowerAction, string> = {
+  start: 'play',
+  stop: 'square',
+  stop10: 'square',
+  restart: 'refresh-cw',
+  restart10: 'refresh-cw',
+  kill: 'skull',
+};
+
 /** Action principale (bouton) : arrêter un serveur en marche, démarrer sinon. */
 export function primaryPowerAction(running: boolean): PowerAction {
   return running ? 'stop' : 'start';
