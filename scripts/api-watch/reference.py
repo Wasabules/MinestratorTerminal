@@ -18,7 +18,7 @@ METHOD_ORDER = ["GET", "POST", "PUT", "PATCH", "DELETE", "?"]
 
 # Remarques sur les endpoints qui comptent pour l'app ou méritent une explication.
 NOTES = {
-    "/server/{x}/sftp": "**Seul endpoint qui renvoie le mot de passe SFTP à une clé API** (le bloc `sftp` de `GET /server/{id}` ne l'a plus). `PATCH` : probablement la réinitialisation.",
+    "/server/{x}/sftp": "**Seul endpoint qui renvoie le mot de passe SFTP à une clé API** (le bloc `sftp` de `GET /server/{id}` ne l'a plus). Documenté depuis décembre 2026 ; chaque lecture est inscrite dans l'historique d'activité du serveur. `PATCH` régénère le mot de passe du compte (le même pour tous ses serveurs) et le renvoie ; régénération concurrente refusée (`API_SFTP_PASSWORD_BUSY`, 409).",
     "/server/{x}": "Le bloc `sftp` n'y contient plus `password` pour une clé API (il le contient pour la session web).",
     "/server/{x}/files/list/{x}": "API fichiers REST : liste d'un dossier (`{chemin}` vide = racine), sans SFTP.",
     "/server/{x}/files/content/{x}": "Contenu d'un fichier : `{ content, encoding }`.",

@@ -124,7 +124,7 @@ const RAW_FIELDS: &[(&str, &[&str])] = &[
         ],
     ),
     ("/server/catalog/locations", &["api.data.locations[].id", "api.data.locations[].city"]),
-    // Non documenté (panel web) : seule source du mot de passe SFTP pour une clé API.
+    // Seule source du mot de passe SFTP pour une clé API (documenté depuis décembre 2026).
     (
         "/server/{id}/sftp",
         &[

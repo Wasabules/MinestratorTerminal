@@ -1016,9 +1016,10 @@ impl ApiClient {
 
     /// Identifiants SFTP d'un serveur.
     ///
-    /// `GET /server/{id}/sftp` (non documenté, utilisé par le panel web) est le seul endpoint qui
-    /// renvoie encore le **mot de passe** à une clé API : le bloc `sftp` de `GET /server/{id}` ne
-    /// le contient plus depuis fin 2026. Repli sur ce dernier (sans mot de passe) si l'endpoint
+    /// `GET /server/{id}/sftp` (documenté depuis décembre 2026) est le seul endpoint qui renvoie
+    /// le **mot de passe** à une clé API : le bloc `sftp` de `GET /server/{id}` ne le contient plus
+    /// depuis le 01/11/2026. Chaque lecture est inscrite dans l'historique d'activité du serveur :
+    /// on ne l'appelle qu'à l'ouverture d'une session SFTP, jamais par opération. Repli sur ce dernier (sans mot de passe) si l'endpoint
     /// dédié disparaît ; seules les erreurs d'accès (clé refusée, réseau, quota) remontent telles
     /// quelles. Voir `docs/api/REFERENCE.md`.
     pub async fn get_sftp_creds(&self, token: &str, id: i64) -> Result<SftpCreds> {

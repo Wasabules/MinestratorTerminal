@@ -464,6 +464,12 @@ GET /server/{id_server} :: réponse 200 api.data.server.id_groupe : integer|null
 GET /server/{id_server} :: réponse 200 api.data.server.id_mybox : integer
 GET /server/{id_server} :: réponse 200 api.data.server.ip : string
 GET /server/{id_server} :: réponse 200 api.data.server.is_free : integer enum[0,1]
+GET /server/{id_server} :: réponse 200 api.data.server.local_ports : boolean
+GET /server/{id_server} :: réponse 200 api.data.server.myshield : object|null
+GET /server/{id_server} :: réponse 200 api.data.server.myshield.allowed_ports : string
+GET /server/{id_server} :: réponse 200 api.data.server.myshield.open_port_ranges : array
+GET /server/{id_server} :: réponse 200 api.data.server.myshield.open_port_ranges[] : array
+GET /server/{id_server} :: réponse 200 api.data.server.myshield.open_port_ranges[][] : integer
 GET /server/{id_server} :: réponse 200 api.data.server.name : string
 GET /server/{id_server} :: réponse 200 api.data.server.offre : string
 GET /server/{id_server} :: réponse 200 api.data.server.ordre : integer
@@ -487,7 +493,6 @@ GET /server/{id_server} :: réponse 200 api.data.settings.startup : string
 GET /server/{id_server} :: réponse 200 api.data.settings.startup_file : string|null
 GET /server/{id_server} :: réponse 200 api.data.sftp : object
 GET /server/{id_server} :: réponse 200 api.data.sftp.host : string
-GET /server/{id_server} :: réponse 200 api.data.sftp.password : string
 GET /server/{id_server} :: réponse 200 api.data.sftp.port : integer
 GET /server/{id_server} :: réponse 200 api.data.sftp.protocol : string
 GET /server/{id_server} :: réponse 200 api.data.sftp.user : string
@@ -520,6 +525,7 @@ GET /server/{id_server} :: réponse 429 api.error : string
 PUT /server/{id_server}/backup
 PUT /server/{id_server}/backup :: paramètre path.id_server : integer (requis)
 PUT /server/{id_server}/backup :: corps application/json id_backup : integer (requis)
+PUT /server/{id_server}/backup :: corps application/json keep_excluded : boolean
 PUT /server/{id_server}/backup :: réponse 200
 PUT /server/{id_server}/backup :: réponse 200 api : object
 PUT /server/{id_server}/backup :: réponse 200 api.code : integer
@@ -574,6 +580,44 @@ PUT /server/{id_server}/backup :: réponse 503 api.data : object
 PUT /server/{id_server}/backup :: réponse 503 api.description : string
 PUT /server/{id_server}/backup :: réponse 503 api.endpoint : string
 PUT /server/{id_server}/backup :: réponse 503 api.error : string
+GET /server/{id_server}/backup/download/{id_backup}
+GET /server/{id_server}/backup/download/{id_backup} :: paramètre path.id_server : integer (requis)
+GET /server/{id_server}/backup/download/{id_backup} :: paramètre path.id_backup : integer (requis)
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 200
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 200 api : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 200 api.code : integer
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 200 api.data : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 200 api.data.link : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 200 api.description : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 200 api.endpoint : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 401
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 401 api : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 401 api.code : integer
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 401 api.data : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 401 api.description : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 401 api.endpoint : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 401 api.error : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 403
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 403 api : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 403 api.code : integer
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 403 api.data : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 403 api.description : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 403 api.endpoint : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 403 api.error : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 404
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 404 api : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 404 api.code : integer
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 404 api.data : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 404 api.description : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 404 api.endpoint : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 404 api.error : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 429
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 429 api : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 429 api.code : integer
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 429 api.data : object
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 429 api.description : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 429 api.endpoint : string
+GET /server/{id_server}/backup/download/{id_backup} :: réponse 429 api.error : string
 GET /server/{id_server}/backups
 GET /server/{id_server}/backups :: paramètre path.id_server : integer (requis)
 GET /server/{id_server}/backups :: réponse 200
@@ -651,6 +695,7 @@ PUT /server/{id_server}/command :: réponse 401 api.data : object
 PUT /server/{id_server}/command :: réponse 401 api.description : string
 PUT /server/{id_server}/command :: réponse 401 api.endpoint : string
 PUT /server/{id_server}/command :: réponse 401 api.error : string
+PUT /server/{id_server}/command :: réponse 412
 PUT /server/{id_server}/command :: réponse 429
 PUT /server/{id_server}/command :: réponse 429 api : object
 PUT /server/{id_server}/command :: réponse 429 api.code : integer
@@ -1066,6 +1111,9 @@ PUT /server/{id_server}/poweraction :: corps application/json poweraction : stri
 PUT /server/{id_server}/poweraction :: réponse 200
 PUT /server/{id_server}/poweraction :: réponse 200 api : object
 PUT /server/{id_server}/poweraction :: réponse 200 api.code : integer
+PUT /server/{id_server}/poweraction :: réponse 200 api.data : object
+PUT /server/{id_server}/poweraction :: réponse 200 api.data.delay_seconds : integer
+PUT /server/{id_server}/poweraction :: réponse 200 api.data.scheduled : boolean
 PUT /server/{id_server}/poweraction :: réponse 200 api.description : string
 PUT /server/{id_server}/poweraction :: réponse 200 api.endpoint : string
 PUT /server/{id_server}/poweraction :: réponse 400
@@ -1180,6 +1228,71 @@ PATCH /server/{id_server}/properties :: réponse 429 api.data : object
 PATCH /server/{id_server}/properties :: réponse 429 api.description : string
 PATCH /server/{id_server}/properties :: réponse 429 api.endpoint : string
 PATCH /server/{id_server}/properties :: réponse 429 api.error : string
+GET /server/{id_server}/sftp
+GET /server/{id_server}/sftp :: paramètre path.id_server : integer (requis)
+GET /server/{id_server}/sftp :: réponse 200
+GET /server/{id_server}/sftp :: réponse 200 api : object
+GET /server/{id_server}/sftp :: réponse 200 api.code : integer
+GET /server/{id_server}/sftp :: réponse 200 api.data : object
+GET /server/{id_server}/sftp :: réponse 200 api.data.sftp : object
+GET /server/{id_server}/sftp :: réponse 200 api.data.sftp.host : string
+GET /server/{id_server}/sftp :: réponse 200 api.data.sftp.password : string
+GET /server/{id_server}/sftp :: réponse 200 api.data.sftp.port : integer
+GET /server/{id_server}/sftp :: réponse 200 api.data.sftp.protocol : string
+GET /server/{id_server}/sftp :: réponse 200 api.data.sftp.user : string
+GET /server/{id_server}/sftp :: réponse 200 api.description : string
+GET /server/{id_server}/sftp :: réponse 200 api.endpoint : string
+GET /server/{id_server}/sftp :: réponse 401
+GET /server/{id_server}/sftp :: réponse 401 api : object
+GET /server/{id_server}/sftp :: réponse 401 api.code : integer
+GET /server/{id_server}/sftp :: réponse 401 api.data : object
+GET /server/{id_server}/sftp :: réponse 401 api.description : string
+GET /server/{id_server}/sftp :: réponse 401 api.endpoint : string
+GET /server/{id_server}/sftp :: réponse 401 api.error : string
+GET /server/{id_server}/sftp :: réponse 403
+GET /server/{id_server}/sftp :: réponse 403 api : object
+GET /server/{id_server}/sftp :: réponse 403 api.code : integer
+GET /server/{id_server}/sftp :: réponse 403 api.data : object
+GET /server/{id_server}/sftp :: réponse 403 api.description : string
+GET /server/{id_server}/sftp :: réponse 403 api.endpoint : string
+GET /server/{id_server}/sftp :: réponse 403 api.error : string
+GET /server/{id_server}/sftp :: réponse 404
+GET /server/{id_server}/sftp :: réponse 404 api : object
+GET /server/{id_server}/sftp :: réponse 404 api.code : integer
+GET /server/{id_server}/sftp :: réponse 404 api.data : object
+GET /server/{id_server}/sftp :: réponse 404 api.description : string
+GET /server/{id_server}/sftp :: réponse 404 api.endpoint : string
+GET /server/{id_server}/sftp :: réponse 404 api.error : string
+GET /server/{id_server}/sftp :: réponse 429
+GET /server/{id_server}/sftp :: réponse 429 api : object
+GET /server/{id_server}/sftp :: réponse 429 api.code : integer
+GET /server/{id_server}/sftp :: réponse 429 api.data : object
+GET /server/{id_server}/sftp :: réponse 429 api.description : string
+GET /server/{id_server}/sftp :: réponse 429 api.endpoint : string
+GET /server/{id_server}/sftp :: réponse 429 api.error : string
+PATCH /server/{id_server}/sftp
+PATCH /server/{id_server}/sftp :: paramètre path.id_server : integer (requis)
+PATCH /server/{id_server}/sftp :: réponse 200
+PATCH /server/{id_server}/sftp :: réponse 200 api : object
+PATCH /server/{id_server}/sftp :: réponse 200 api.code : integer
+PATCH /server/{id_server}/sftp :: réponse 200 api.data : object
+PATCH /server/{id_server}/sftp :: réponse 200 api.data.password : string
+PATCH /server/{id_server}/sftp :: réponse 200 api.description : string
+PATCH /server/{id_server}/sftp :: réponse 200 api.endpoint : string
+PATCH /server/{id_server}/sftp :: réponse 401
+PATCH /server/{id_server}/sftp :: réponse 401 api : object
+PATCH /server/{id_server}/sftp :: réponse 401 api.code : integer
+PATCH /server/{id_server}/sftp :: réponse 401 api.data : object
+PATCH /server/{id_server}/sftp :: réponse 401 api.description : string
+PATCH /server/{id_server}/sftp :: réponse 401 api.endpoint : string
+PATCH /server/{id_server}/sftp :: réponse 401 api.error : string
+PATCH /server/{id_server}/sftp :: réponse 429
+PATCH /server/{id_server}/sftp :: réponse 429 api : object
+PATCH /server/{id_server}/sftp :: réponse 429 api.code : integer
+PATCH /server/{id_server}/sftp :: réponse 429 api.data : object
+PATCH /server/{id_server}/sftp :: réponse 429 api.description : string
+PATCH /server/{id_server}/sftp :: réponse 429 api.endpoint : string
+PATCH /server/{id_server}/sftp :: réponse 429 api.error : string
 GET /user
 GET /user :: réponse 200
 GET /user :: réponse 200 api : object
@@ -1283,6 +1396,140 @@ GET /user/{id_user}/servers :: réponse 429 api.data : object
 GET /user/{id_user}/servers :: réponse 429 api.description : string
 GET /user/{id_user}/servers :: réponse 429 api.endpoint : string
 GET /user/{id_user}/servers :: réponse 429 api.error : string
+GET /user/{id_user}/sessions
+GET /user/{id_user}/sessions :: paramètre path.id_user : integer (requis)
+GET /user/{id_user}/sessions :: réponse 200
+GET /user/{id_user}/sessions :: réponse 200 api : object
+GET /user/{id_user}/sessions :: réponse 200 api.code : integer
+GET /user/{id_user}/sessions :: réponse 200 api.data : object
+GET /user/{id_user}/sessions :: réponse 200 api.data.idle_days : integer
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions : array
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[] : object
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[].app_version : string
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[].current : boolean
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[].date : string
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[].device_name : string
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[].id : integer
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[].kind : string enum[web,app,legacy]
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[].last_used : string|null
+GET /user/{id_user}/sessions :: réponse 200 api.data.sessions[].platform : string
+GET /user/{id_user}/sessions :: réponse 200 api.description : string
+GET /user/{id_user}/sessions :: réponse 200 api.endpoint : string
+GET /user/{id_user}/sessions :: réponse 400
+GET /user/{id_user}/sessions :: réponse 400 api : object
+GET /user/{id_user}/sessions :: réponse 400 api.code : integer
+GET /user/{id_user}/sessions :: réponse 400 api.data : object
+GET /user/{id_user}/sessions :: réponse 400 api.description : string
+GET /user/{id_user}/sessions :: réponse 400 api.endpoint : string
+GET /user/{id_user}/sessions :: réponse 400 api.error : string
+GET /user/{id_user}/sessions :: réponse 401
+GET /user/{id_user}/sessions :: réponse 401 api : object
+GET /user/{id_user}/sessions :: réponse 401 api.code : integer
+GET /user/{id_user}/sessions :: réponse 401 api.data : object
+GET /user/{id_user}/sessions :: réponse 401 api.description : string
+GET /user/{id_user}/sessions :: réponse 401 api.endpoint : string
+GET /user/{id_user}/sessions :: réponse 401 api.error : string
+GET /user/{id_user}/sessions :: réponse 403
+GET /user/{id_user}/sessions :: réponse 403 api : object
+GET /user/{id_user}/sessions :: réponse 403 api.code : integer
+GET /user/{id_user}/sessions :: réponse 403 api.data : object
+GET /user/{id_user}/sessions :: réponse 403 api.description : string
+GET /user/{id_user}/sessions :: réponse 403 api.endpoint : string
+GET /user/{id_user}/sessions :: réponse 403 api.error : string
+GET /user/{id_user}/sessions :: réponse 429
+GET /user/{id_user}/sessions :: réponse 429 api : object
+GET /user/{id_user}/sessions :: réponse 429 api.code : integer
+GET /user/{id_user}/sessions :: réponse 429 api.data : object
+GET /user/{id_user}/sessions :: réponse 429 api.description : string
+GET /user/{id_user}/sessions :: réponse 429 api.endpoint : string
+GET /user/{id_user}/sessions :: réponse 429 api.error : string
+DELETE /user/{id_user}/sessions
+DELETE /user/{id_user}/sessions :: paramètre path.id_user : integer (requis)
+DELETE /user/{id_user}/sessions :: réponse 200
+DELETE /user/{id_user}/sessions :: réponse 200 api : object
+DELETE /user/{id_user}/sessions :: réponse 200 api.code : integer
+DELETE /user/{id_user}/sessions :: réponse 200 api.data : object
+DELETE /user/{id_user}/sessions :: réponse 200 api.data.revoked_sessions : integer
+DELETE /user/{id_user}/sessions :: réponse 200 api.data.user : object
+DELETE /user/{id_user}/sessions :: réponse 200 api.data.user.api_authkey : string
+DELETE /user/{id_user}/sessions :: réponse 200 api.description : string
+DELETE /user/{id_user}/sessions :: réponse 200 api.endpoint : string
+DELETE /user/{id_user}/sessions :: réponse 400
+DELETE /user/{id_user}/sessions :: réponse 400 api : object
+DELETE /user/{id_user}/sessions :: réponse 400 api.code : integer
+DELETE /user/{id_user}/sessions :: réponse 400 api.data : object
+DELETE /user/{id_user}/sessions :: réponse 400 api.description : string
+DELETE /user/{id_user}/sessions :: réponse 400 api.endpoint : string
+DELETE /user/{id_user}/sessions :: réponse 400 api.error : string
+DELETE /user/{id_user}/sessions :: réponse 401
+DELETE /user/{id_user}/sessions :: réponse 401 api : object
+DELETE /user/{id_user}/sessions :: réponse 401 api.code : integer
+DELETE /user/{id_user}/sessions :: réponse 401 api.data : object
+DELETE /user/{id_user}/sessions :: réponse 401 api.description : string
+DELETE /user/{id_user}/sessions :: réponse 401 api.endpoint : string
+DELETE /user/{id_user}/sessions :: réponse 401 api.error : string
+DELETE /user/{id_user}/sessions :: réponse 403
+DELETE /user/{id_user}/sessions :: réponse 403 api : object
+DELETE /user/{id_user}/sessions :: réponse 403 api.code : integer
+DELETE /user/{id_user}/sessions :: réponse 403 api.data : object
+DELETE /user/{id_user}/sessions :: réponse 403 api.description : string
+DELETE /user/{id_user}/sessions :: réponse 403 api.endpoint : string
+DELETE /user/{id_user}/sessions :: réponse 403 api.error : string
+DELETE /user/{id_user}/sessions :: réponse 429
+DELETE /user/{id_user}/sessions :: réponse 429 api : object
+DELETE /user/{id_user}/sessions :: réponse 429 api.code : integer
+DELETE /user/{id_user}/sessions :: réponse 429 api.data : object
+DELETE /user/{id_user}/sessions :: réponse 429 api.description : string
+DELETE /user/{id_user}/sessions :: réponse 429 api.endpoint : string
+DELETE /user/{id_user}/sessions :: réponse 429 api.error : string
+DELETE /user/{id_user}/sessions/{id_session}
+DELETE /user/{id_user}/sessions/{id_session} :: paramètre path.id_user : integer (requis)
+DELETE /user/{id_user}/sessions/{id_session} :: paramètre path.id_session : integer (requis)
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api.code : integer
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api.data : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api.data.session : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api.data.session.current : boolean
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api.data.session.id : integer
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api.data.session.kind : string enum[web,app,legacy]
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api.description : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 200 api.endpoint : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 400
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 400 api : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 400 api.code : integer
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 400 api.data : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 400 api.description : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 400 api.endpoint : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 400 api.error : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 401
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 401 api : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 401 api.code : integer
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 401 api.data : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 401 api.description : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 401 api.endpoint : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 401 api.error : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 403
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 403 api : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 403 api.code : integer
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 403 api.data : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 403 api.description : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 403 api.endpoint : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 403 api.error : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 404
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 404 api : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 404 api.code : integer
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 404 api.data : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 404 api.description : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 404 api.endpoint : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 404 api.error : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 429
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 429 api : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 429 api.code : integer
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 429 api.data : object
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 429 api.description : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 429 api.endpoint : string
+DELETE /user/{id_user}/sessions/{id_session} :: réponse 429 api.error : string
 POST /user/{id_user}/snapshot
 POST /user/{id_user}/snapshot :: paramètre path.id_user : integer (requis)
 POST /user/{id_user}/snapshot :: corps application/json id_server : integer (requis)
@@ -1308,13 +1555,6 @@ POST /user/{id_user}/snapshot :: réponse 401 api.data : object
 POST /user/{id_user}/snapshot :: réponse 401 api.description : string
 POST /user/{id_user}/snapshot :: réponse 401 api.endpoint : string
 POST /user/{id_user}/snapshot :: réponse 401 api.error : string
-POST /user/{id_user}/snapshot :: réponse 402
-POST /user/{id_user}/snapshot :: réponse 402 api : object
-POST /user/{id_user}/snapshot :: réponse 402 api.code : integer
-POST /user/{id_user}/snapshot :: réponse 402 api.data : object
-POST /user/{id_user}/snapshot :: réponse 402 api.description : string
-POST /user/{id_user}/snapshot :: réponse 402 api.endpoint : string
-POST /user/{id_user}/snapshot :: réponse 402 api.error : string
 POST /user/{id_user}/snapshot :: réponse 403
 POST /user/{id_user}/snapshot :: réponse 403 api : object
 POST /user/{id_user}/snapshot :: réponse 403 api.code : integer
@@ -1347,6 +1587,7 @@ PUT /user/{id_user}/snapshot
 PUT /user/{id_user}/snapshot :: paramètre path.id_user : integer (requis)
 PUT /user/{id_user}/snapshot :: corps application/json id_server : integer (requis)
 PUT /user/{id_user}/snapshot :: corps application/json id_snapshot : integer (requis)
+PUT /user/{id_user}/snapshot :: corps application/json keep_excluded : boolean
 PUT /user/{id_user}/snapshot :: réponse 200
 PUT /user/{id_user}/snapshot :: réponse 200 api : object
 PUT /user/{id_user}/snapshot :: réponse 200 api.code : integer
@@ -1368,13 +1609,6 @@ PUT /user/{id_user}/snapshot :: réponse 401 api.data : object
 PUT /user/{id_user}/snapshot :: réponse 401 api.description : string
 PUT /user/{id_user}/snapshot :: réponse 401 api.endpoint : string
 PUT /user/{id_user}/snapshot :: réponse 401 api.error : string
-PUT /user/{id_user}/snapshot :: réponse 402
-PUT /user/{id_user}/snapshot :: réponse 402 api : object
-PUT /user/{id_user}/snapshot :: réponse 402 api.code : integer
-PUT /user/{id_user}/snapshot :: réponse 402 api.data : object
-PUT /user/{id_user}/snapshot :: réponse 402 api.description : string
-PUT /user/{id_user}/snapshot :: réponse 402 api.endpoint : string
-PUT /user/{id_user}/snapshot :: réponse 402 api.error : string
 PUT /user/{id_user}/snapshot :: réponse 403
 PUT /user/{id_user}/snapshot :: réponse 403 api : object
 PUT /user/{id_user}/snapshot :: réponse 403 api.code : integer
@@ -1403,6 +1637,58 @@ PUT /user/{id_user}/snapshot :: réponse 429 api.data : object
 PUT /user/{id_user}/snapshot :: réponse 429 api.description : string
 PUT /user/{id_user}/snapshot :: réponse 429 api.endpoint : string
 PUT /user/{id_user}/snapshot :: réponse 429 api.error : string
+GET /user/{id_user}/snapshot/download/{id_snapshot}
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: paramètre path.id_user : integer (requis)
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: paramètre path.id_snapshot : integer (requis)
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 200
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 200 api : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 200 api.code : integer
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 200 api.data : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 200 api.data.link : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 200 api.description : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 200 api.endpoint : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 400
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 400 api : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 400 api.code : integer
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 400 api.data : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 400 api.description : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 400 api.endpoint : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 400 api.error : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 401
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 401 api : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 401 api.code : integer
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 401 api.data : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 401 api.description : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 401 api.endpoint : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 401 api.error : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 403
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 403 api : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 403 api.code : integer
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 403 api.data : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 403 api.description : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 403 api.endpoint : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 403 api.error : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 404
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 404 api : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 404 api.code : integer
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 404 api.data : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 404 api.description : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 404 api.endpoint : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 404 api.error : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 409
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 409 api : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 409 api.code : integer
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 409 api.data : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 409 api.description : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 409 api.endpoint : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 409 api.error : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 429
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 429 api : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 429 api.code : integer
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 429 api.data : object
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 429 api.description : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 429 api.endpoint : string
+GET /user/{id_user}/snapshot/download/{id_snapshot} :: réponse 429 api.error : string
 DELETE /user/{id_user}/snapshot/{id_snapshot}
 DELETE /user/{id_user}/snapshot/{id_snapshot} :: paramètre path.id_user : integer (requis)
 DELETE /user/{id_user}/snapshot/{id_snapshot} :: paramètre path.id_snapshot : integer (requis)

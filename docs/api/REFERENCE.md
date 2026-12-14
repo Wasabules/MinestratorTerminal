@@ -9,7 +9,7 @@ documentés, et lesquels ont été vérifiés avec une **clé API**.
 
 ## En bref
 
-- **314 chemins** recensés, dont **283 absents de la documentation officielle**.
+- **314 chemins** recensés, dont **278 absents de la documentation officielle**.
 - **82 lectures** testées avec une clé API répondent normalement ; seules les données de
   paiement et les passkeys sont réservées à la session web (`403 API_FORBIDDEN`). Une clé API a donc,
   en pratique, le même périmètre que le panel. Les écritures n'ont **pas** été testées (aucune action
@@ -69,8 +69,8 @@ documentés, et lesquels ont été vérifiés avec une **clé API**.
 | GET | `/user/{id_user}/passkeys` | — | ✗ GET (403 API_FORBIDDEN) | Refusé à une clé API (`403 API_FORBIDDEN`). |
 | POST | `/user/{id_user}/password` | — | écriture, non testé |  |
 | PATCH | `/user/{id_user}/password/{id}` | — | écriture, non testé |  |
-| GET / DELETE | `/user/{id_user}/sessions` | — | ✓ GET |  |
-| DELETE | `/user/{id_user}/sessions/{id}` | — | écriture, non testé |  |
+| GET / DELETE | `/user/{id_user}/sessions` | ✓ | ✓ GET |  |
+| DELETE | `/user/{id_user}/sessions/{id}` | ✓ | écriture, non testé |  |
 
 ### Crédits, achats et programmes
 
@@ -140,7 +140,7 @@ documentés, et lesquels ont été vérifiés avec une **clé API**.
 | PATCH | `/user/{id_user}/servers_groups/assign` | — | écriture, non testé |  |
 | DELETE | `/user/{id_user}/servers_groups/{id}` | — | écriture, non testé |  |
 | POST / PUT | `/user/{id_user}/snapshot` | ✓ | écriture, non testé |  |
-| ? | `/user/{id_user}/snapshot/download/{chemin}` | — | écriture, non testé |  |
+| GET | `/user/{id_user}/snapshot/download/{chemin}` | ✓ | non testé |  |
 | ? | `/user/{id_user}/snapshot/legacy` | — | écriture, non testé |  |
 | ? | `/user/{id_user}/snapshot/legacy/download/{chemin}` | — | écriture, non testé |  |
 | ? | `/user/{id_user}/snapshot/legacy/{id}` | — | écriture, non testé |  |
@@ -317,14 +317,14 @@ documentés, et lesquels ont été vérifiés avec une **clé API**.
 | PATCH | `/server/{id_server}/port/description` | — | écriture, non testé |  |
 | PATCH | `/server/{id_server}/port/primary` | — | écriture, non testé |  |
 | DELETE | `/server/{id_server}/port/{id}` | — | écriture, non testé |  |
-| GET / PATCH | `/server/{id_server}/sftp` | — | ✓ GET | **Seul endpoint qui renvoie le mot de passe SFTP à une clé API** (le bloc `sftp` de `GET /server/{id}` ne l'a plus). `PATCH` : probablement la réinitialisation. |
+| GET / PATCH | `/server/{id_server}/sftp` | ✓ | ✓ GET | **Seul endpoint qui renvoie le mot de passe SFTP à une clé API** (le bloc `sftp` de `GET /server/{id}` ne l'a plus). Documenté depuis décembre 2026 ; chaque lecture est inscrite dans l'historique d'activité du serveur. `PATCH` régénère le mot de passe du compte (le même pour tous ses serveurs) et le renvoie ; régénération concurrente refusée (`API_SFTP_PASSWORD_BUSY`, 409). |
 
 ### Sauvegardes
 
 | Méthode | Chemin | Doc. | Clé API | Remarque |
 |---|---|---|---|---|
 | PUT | `/server/{id_server}/backup` | ✓ | écriture, non testé |  |
-| GET | `/server/{id_server}/backup/download/{chemin}` | — | non testé |  |
+| GET | `/server/{id_server}/backup/download/{chemin}` | ✓ | non testé |  |
 | GET | `/server/{id_server}/backups` | ✓ | ✓ GET |  |
 | GET | `/server/{id_server}/snapshots` | — | ✓ GET |  |
 

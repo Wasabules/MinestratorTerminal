@@ -113,8 +113,9 @@ Regroupés par domaine (liste réelle des fichiers).
   Le superviseur ne relit les limites CPU/disque d'un serveur que toutes les 30 min.
 - **`sftp`** — client SFTP natif (`russh`/`russh-sftp`) : `SftpManager` à **sessions poolées** par serveur
   (rouvertes à la volée si empoisonnées), list/read/write/mkdir/delete/rename/upload/download/walk/search.
-  Identifiants complets, **mot de passe compris**, via `GET /server/{id}/sftp` (non documenté, utilisé
-  par le panel web) : le bloc `sftp` de `GET /server/{id}` ne contient plus le mot de passe depuis fin
+  Identifiants complets, **mot de passe compris**, via `GET /server/{id}/sftp` (documenté depuis décembre
+  2026 ; chaque lecture est inscrite dans l'historique d'activité du serveur, d'où une lecture par
+  session et non par opération) : le bloc `sftp` de `GET /server/{id}` ne contient plus le mot de passe depuis fin
   2026, d'où un repli sans mot de passe sur ce dernier. En secours, un mot de passe saisi par
   serveur, vérifié par une session avant d'être enregistré (`set_sftp_password`), essayé après celui
   de l'API. Sans aucun : erreur `sftp_password_required`, que l'UI traduit en saisie.
