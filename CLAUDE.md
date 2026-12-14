@@ -19,16 +19,24 @@ npm run tauri dev            # desktop : app en dev (front hot-reload, port 1420
 npm run check                # typecheck (svelte-kit sync + svelte-check) — SEUL "lint" du front
 npm run build                # front seul → build/
 npm run tauri build          # installeurs desktop
+# desktop avec le service d'arrière-plan embarqué (compile le daemon en sidecar d'abord) :
+node scripts/build-daemon-sidecar.mjs && npm run tauri dev -- --config src-tauri/tauri.service.conf.json
 
 # --- Mobile Android (depuis mobile/, port dev 1430) ---
 npx tauri android dev                    # déploie sur émulateur/appareil (ANDROID_HOME + NDK_HOME requis)
 npx tauri android build --apk --debug    # APK debug local
 
+# --- Traductions (depuis la racine, après `npm ci` dans desktop/ : le script y prend `typescript`) ---
+node scripts/check-i18n.mjs [desktop|mobile]    # mêmes clés et mêmes `{x}` en fr et en (les deux sans argument)
+
 # --- Rust (depuis la racine) ---
-cargo test -p minestrator-core                  # tests unitaires (tous dans le core)
+cargo test --workspace                          # tout, comme la CI
+cargo test -p minestrator-core                  # tests unitaires du core (l'essentiel)
 cargo test -p minestrator-core redact::         # un module de tests
 cargo test -p minestrator-core nom_du_test      # un test précis
 cargo clippy --workspace --all-targets -- -D warnings   # lint (la CI refuse tout avertissement)
+# la CI relance clippy avec la feature `ts` : modules `bindings` et derives ts-rs ne sont compilés (donc lintés) que là
+cargo clippy --workspace --all-targets --features minestrator-core/ts,minestrator-terminal-mobile/ts -- -D warnings
 cargo bindings                                  # régénère les types TS des fronts depuis Rust (ts-rs)
 cargo bindings-check                            # échoue si les bindings versionnés ont dérivé (CI)
 cargo build -p minestrator-mcp --release        # binaire MCP headless
@@ -45,8 +53,9 @@ modules `#[cfg(test)]` dans `crates/minestrator-core/src/*.rs` et `crates/minest
 
 **CI** (`.github/workflows/`) :
 - `ci.yml` tourne sur push `main` et sur PR : clippy `-D warnings` et `cargo test --workspace` sur
-  Linux, Windows et macOS, plus `npm run check` et `npm audit --omit=dev` pour desktop **et**
-  mobile.
+  Linux, Windows et macOS (le code a des branches par OS : un seul runner ne les compile pas
+  toutes) ; sur Linux seulement, `cargo bindings-check` et clippy avec la feature `ts`. Pour desktop
+  **et** mobile : `npm run check`, `check-i18n.mjs` et `npm audit --omit=dev --audit-level=high`.
 - `release.yml` l'appelle en garde-fou avant tout build.
 - `audit.yml` lance cargo audit et npm audit chaque semaine et à chaque changement de lockfile.
 - `api-watch.yml` surveille l'API MineStrator chaque jour : contrat des réponses
@@ -71,7 +80,8 @@ crates/minestrator-daemon/ service d'arrière-plan Windows/Linux/macOS : supervi
 desktop/src-tauri/         adaptation desktop : commandes IPC (toutes dans `commands.rs`), tray, events, updater
 desktop/src/               SvelteKit + Svelte 5 (runes) + TS
 mobile/src-tauri/          adaptation Android/iOS : sous-ensemble des commandes, réparties entre
-                           `commands.rs`, `files.rs`, `background.rs`, `update.rs`, `apk_installer.rs`
+                           `commands.rs`, `files.rs`, `alerts.rs`, `background.rs`, `update.rs`,
+                           `apk_installer.rs`
 mobile/src/                UI tactile, même core — front distinct (ipc.ts, types.ts, i18n propres)
 ```
 
@@ -120,6 +130,12 @@ ts-rs suit les attributs serde ; un `skip_serializing_if` **sans** `default` (ch
 français). `node scripts/check-i18n.mjs` (lancé par la CI) exige les mêmes clés et les mêmes
 paramètres `{x}` en fr et en, côté mobile comme desktop — même pour un texte identique.
 
+**Ajouter un event poussé au front** : variant de `CoreEvent` (`core/src/events.rs`, payload
+exporté par ts-rs comme ci-dessus) → bras dans `forward()` de `desktop/src-tauri/src/lib.rs` **et** de
+`mobile/src-tauri/src/lib.rs` (match exhaustif : la compilation le réclame), qui émet un event
+Tauri nommé `domaine://nom` → abonnement typé dans `src/lib/events.ts` de chaque front. Un variant
+purement interne (ex. `ConsoleLog`, déclencheur du Copilote) n'est pas relayé.
+
 **Mode démo** : si la réponse d'une nouvelle commande contient des données identifiantes (noms de
 serveur/MyBox, pseudos, IP, e-mails, références), enveloppe l'appel dans `demo(invoke(...), transform)`
 dans `ipc.ts` avec les helpers de `fake.svelte.ts` — sinon le mode « données de démo » (captures
@@ -159,7 +175,8 @@ Le mobile a son propre `humanizeError()` (`mobile/src/lib/ipc.ts`) qui lit des c
   + `MINESTRATOR_DATA_DIR`) : dossier machine à accès restreint, contenu **chiffré DPAPI** sous
   Windows. Un nouveau secret = un compte `KEYRING_ACCOUNT_*` dans `config.rs` + ses fonctions dans
   `secrets.rs` ; jamais dans un `PersistedConfig`, `localStorage` ou un journal. Le **mot de passe
-  SFTP** vient de `GET /server/{id}/sftp` (non documenté ; `GET /server/{id}` ne le donne plus). En
+  SFTP** vient de `GET /server/{id}/sftp` (chaque lecture s'inscrit dans l'historique d'activité du
+  serveur : une par session SFTP, pas par opération ; `GET /server/{id}` ne le donne plus). En
   secours, saisi par serveur (`sftp-password-<id>`), vérifié avant d'être enregistré, effacé avec le compte qui l'a enregistré (`sftp_passwords.json` :
   serveur → id utilisateur, aucun secret).
   **Secrets des agents** (`agent_secrets.rs`) : un agent n'écrit jamais un token ou un mot de passe
@@ -215,9 +232,17 @@ Bumper la version dans **5 fichiers** (ils doivent rester identiques) : `Cargo.t
 vides) — puis `git tag vX.Y.Z && git push origin vX.Y.Z`. Le skill projet `release-changelog`
 (`.claude/skills/`) déroule tout le processus et fixe le style des notes (effet visible pour
 l'utilisateur, aucun nom de fonction/fichier).
-`.github/workflows/release.yml` build les 3 OS + l'APK Android signé, signe les artefacts de mise à
-jour, génère `latest.json` et crée une release **draft** à publier à la main (l'endpoint updater ne
-résout que vers une release publiée). Détails : `docs/AUTO-UPDATE.md`.
+`.github/workflows/release.yml` build les 3 OS (avec la surcouche service), une archive portable
+Windows et **un APK signé par architecture** (`_android-arm64.apk`, `_android-armv7.apk`), signe
+les artefacts de mise à jour, génère `latest.json` et crée une release **draft** à publier à la
+main (l'endpoint updater ne résout que vers une release publiée). Détails : `docs/AUTO-UPDATE.md`.
+- **Noms des APK** : les apps ≤ 0.8.0 installent le premier `.apk` de la release, triés par nom ;
+  `-arm64` doit donc rester premier dans l'ordre alphabétique. Les versions récentes choisissent
+  par suffixe d'ABI (`pick_apk`, `mobile/src-tauri/src/update.rs`, testé). Tout renommage touche
+  les deux.
+- **Version portable** : un `portable.txt` à côté de l'exécutable (`is_portable()`,
+  `desktop/src-tauri/src/commands.rs`) fait ouvrir la page de téléchargement au lieu de lancer un
+  installeur de mise à jour ; pas de service d'arrière-plan dans ce mode.
 
 ⚠️ `mobile/src-tauri/gen/android` est **versionné** et personnalisé (`AndroidManifest.xml`,
 signature dans `build.gradle.kts`, plugins Kotlin `ApkInstallerPlugin`/`BackgroundMonitorPlugin`,
