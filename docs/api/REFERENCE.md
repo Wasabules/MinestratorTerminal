@@ -317,7 +317,7 @@ documentés, et lesquels ont été vérifiés avec une **clé API**.
 | PATCH | `/server/{id_server}/port/description` | — | écriture, non testé |  |
 | PATCH | `/server/{id_server}/port/primary` | — | écriture, non testé |  |
 | DELETE | `/server/{id_server}/port/{id}` | — | écriture, non testé |  |
-| GET / PATCH | `/server/{id_server}/sftp` | ✓ | ✓ GET | **Seul endpoint qui renvoie le mot de passe SFTP à une clé API** (le bloc `sftp` de `GET /server/{id}` ne l'a plus). Documenté depuis décembre 2026 ; chaque lecture est inscrite dans l'historique d'activité du serveur. `PATCH` régénère le mot de passe du compte (le même pour tous ses serveurs) et le renvoie ; régénération concurrente refusée (`API_SFTP_PASSWORD_BUSY`, 409). |
+| GET / PATCH | `/server/{id_server}/sftp` | ✓ | ✓ GET | **Seul endpoint qui renvoie le mot de passe SFTP à une clé API** (le bloc `sftp` de `GET /server/{id}` ne l'a plus). Documenté depuis décembre 2026 ; chaque lecture est inscrite dans l'historique d'activité du serveur. `PATCH` régénère le mot de passe du compte (le même pour tous ses serveurs) et le renvoie ; régénération concurrente refusée (`API_SFTP_PASSWORD_BUSY`, 409). Utilisé par l'app (Fichiers › mot de passe SFTP › Régénérer). |
 
 ### Sauvegardes
 

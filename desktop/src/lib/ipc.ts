@@ -937,6 +937,11 @@ export const api = {
     invoke<void>('sftp_set_password', { serverId, password }),
   sftpForgetPassword: (serverId: number) => invoke<void>('sftp_forget_password', { serverId }),
   sftpHasPassword: (serverId: number) => invoke<boolean>('sftp_has_password', { serverId }),
+  /**
+   * Régénère le mot de passe SFTP du compte (le même pour tous ses serveurs) et le renvoie, pour
+   * les autres clients SFTP de l'utilisateur. L'app, elle, le relit d'elle-même par l'API.
+   */
+  regenerateSftpPassword: (serverId: number) => invoke<string>('regenerate_sftp_password', { serverId }),
   /** Identité du serveur SFTP : empreinte mémorisée et, après un refus, celle présentée. */
   sftpHostKey: (serverId: number) =>
     demo(invoke<SftpHostKey>('sftp_host_key', { serverId }), (k) => ({ ...k, host: fakeAddress(k.host) })),

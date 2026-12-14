@@ -1153,6 +1153,12 @@ pub struct SftpData {
     pub sftp: Option<SftpCreds>,
 }
 
+/// `data` de `PATCH /server/{id}/sftp` : le nouveau mot de passe SFTP du compte. Pas de `Debug`.
+#[derive(Deserialize)]
+pub struct SftpPasswordData {
+    pub password: String,
+}
+
 #[derive(Clone, Deserialize)]
 pub struct SftpCreds {
     pub host: String,

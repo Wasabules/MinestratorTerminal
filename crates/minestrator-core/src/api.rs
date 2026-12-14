@@ -10,7 +10,7 @@ use crate::models::{
     LiveBulkData, LiveLight, LivePlayers, MarketListRaw, MarketPage, MarketVersion,
     MarketVersionsRaw, McVersionsData, MyBoxDetails, ServerDetails, ServerFullData, ServerLive,
     ServerProperties, ServersData, ServersOverview,
-    DownloadLinkData, SftpCreds, SftpData, Snapshot, SnapshotsData, Startup, StartupData, UserData,
+    DownloadLinkData, SftpCreds, SftpData, SftpPasswordData, Snapshot, SnapshotsData, Startup, StartupData, UserData,
     UserNotification, UserProfile,
     WsBulkData, WsCredentials, WsCredentialsData,
 };
@@ -77,9 +77,19 @@ impl ApiClient {
     }
 
     async fn get<T: DeserializeOwned>(&self, token: &str, path: &str) -> Result<T> {
+        self.send_no_body_data(reqwest::Method::GET, token, path).await
+    }
+
+    /// Requête SANS corps dont la réponse porte des données utiles (`GET`, `PATCH` sans corps…).
+    async fn send_no_body_data<T: DeserializeOwned>(
+        &self,
+        method: reqwest::Method,
+        token: &str,
+        path: &str,
+    ) -> Result<T> {
         let resp = self
             .http
-            .get(format!("{API_BASE_URL}{path}"))
+            .request(method, format!("{API_BASE_URL}{path}"))
             .header(header::AUTHORIZATION, Self::bearer(token))
             .header(header::ACCEPT, "application/json")
             .send()
@@ -1060,6 +1070,15 @@ impl ApiClient {
         }
         let data: SftpData = self.get(token, &format!("/server/{id}")).await?;
         usable(data).ok_or_else(|| Error::Unexpected("Accès SFTP indisponible pour ce serveur.".into()))
+    }
+
+    /// Régénère le mot de passe SFTP (`PATCH /server/{id}/sftp`, sans corps) et le renvoie. C'est
+    /// celui du **compte** : il change pour tous les serveurs que le compte atteint. Une seconde
+    /// régénération pendant la première est refusée (`API_SFTP_PASSWORD_BUSY`).
+    pub async fn regenerate_sftp_password(&self, token: &str, id: i64) -> Result<String> {
+        let data: SftpPasswordData =
+            self.send_no_body_data(reqwest::Method::PATCH, token, &format!("/server/{id}/sftp")).await?;
+        Ok(data.password)
     }
 }
 

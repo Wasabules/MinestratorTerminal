@@ -119,6 +119,9 @@ Regroupés par domaine (liste réelle des fichiers).
   2026, d'où un repli sans mot de passe sur ce dernier. En secours, un mot de passe saisi par
   serveur, vérifié par une session avant d'être enregistré (`set_sftp_password`), essayé après celui
   de l'API. Sans aucun : erreur `sftp_password_required`, que l'UI traduit en saisie.
+  `regenerate_sftp_password` (`PATCH /server/{id}/sftp`) régénère le mot de passe du **compte**
+  (tous ses serveurs) et le renvoie au front, qui le montre masqué pour les autres clients SFTP ;
+  rien à invalider côté app (chaque nouvelle session relit le mot de passe par l'API).
   **Identité du serveur** : l'empreinte SHA-256 de la clé d'hôte est mémorisée au premier contact
   par `hôte:port` (`sftp_known_hosts.json`, `KnownHosts`) ; une empreinte différente bloque la
   connexion **avant** l'envoi du mot de passe (`sftp_host_key_changed`). L'UI montre les deux

@@ -214,6 +214,7 @@ pub fn run() {
             commands::sftp_set_password,
             commands::sftp_forget_password,
             commands::sftp_has_password,
+            commands::regenerate_sftp_password,
             commands::sftp_host_key,
             commands::panel_schedules,
             commands::panel_schedule_create,

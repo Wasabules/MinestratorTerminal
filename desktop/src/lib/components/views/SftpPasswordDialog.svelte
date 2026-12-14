@@ -3,10 +3,15 @@
    * Saisie du mot de passe SFTP d'un serveur, en secours de celui fourni par l'API :
    * l'utilisateur le copie depuis l'onglet « Accès » du panel. Le cœur le vérifie en ouvrant une
    * session avant de l'enregistrer dans le stockage sécurisé de l'OS ; il ne revient jamais au JS.
+   *
+   * Propose aussi de **régénérer** le mot de passe SFTP du compte. Le nouveau est montré une fois
+   * (masqué par défaut, jamais révélé en mode anonyme) pour les autres clients SFTP de
+   * l'utilisateur ; l'app, elle, le relit par l'API.
    */
   import { onMount } from 'svelte';
   import { api, humanizeError, isAppError } from '#lib/ipc.ts';
   import { t } from '#lib/i18n/index.ts';
+  import { isAnon } from '#lib/anon/anon.svelte.ts';
 
   let {
     serverId,
@@ -27,6 +32,13 @@
   let err = $state<string | null>(null);
   let note = $state<string | null>(null);
   let stored = $state(false);
+  // Régénération : confirmation en 2 temps, puis le nouveau mot de passe à copier.
+  let regenArmed = $state(false);
+  let regenBusy = $state(false);
+  let newPassword = $state<string | null>(null);
+  let showNew = $state(false);
+  let copied = $state(false);
+  const regenerated = $derived(newPassword !== null);
 
   onMount(async () => {
     try {
@@ -60,6 +72,43 @@
     } finally {
       busy = false;
     }
+  }
+
+  async function regenerate() {
+    if (!regenArmed) {
+      regenArmed = true;
+      return;
+    }
+    regenArmed = false;
+    regenBusy = true;
+    err = null;
+    note = null;
+    try {
+      newPassword = await api.regenerateSftpPassword(serverId);
+    } catch (e) {
+      err = humanizeError(e);
+    } finally {
+      regenBusy = false;
+    }
+  }
+
+  async function copyNew() {
+    if (!newPassword) return;
+    try {
+      await navigator.clipboard.writeText(newPassword);
+      copied = true;
+      setTimeout(() => (copied = false), 1600);
+    } catch (e) {
+      err = humanizeError(e);
+    }
+  }
+
+  // Après une régénération, fermer relance la connexion (comme un mot de passe enregistré).
+  function close() {
+    const after = regenerated;
+    newPassword = null; // ne garde pas le mot de passe en mémoire plus que nécessaire
+    if (after) onsaved();
+    else onclose();
   }
 
   async function forget() {
@@ -104,11 +153,56 @@
         <button type="button" class="btn btn--ghost" onclick={forget} disabled={busy}>{t('sftp.password.forget')}</button>
       {/if}
       <span class="grow"></span>
-      <button type="button" class="btn btn--ghost" onclick={onclose} disabled={busy}>{t('common.cancel')}</button>
+      <button type="button" class="btn btn--ghost" onclick={close} disabled={busy || regenBusy}>
+        {regenerated ? t('sftp.password.done') : t('common.cancel')}
+      </button>
       <button type="submit" class="btn" disabled={!value || busy}>
         {busy ? t('sftp.password.checking') : t('sftp.password.save')}
       </button>
     </div>
+
+    <section class="regen">
+      <h4>{t('sftp.password.regenTitle')}</h4>
+      {#if newPassword}
+        <p class="msg">{t('sftp.password.regenDone')}</p>
+        <div class="field">
+          <input
+            class="input"
+            type={showNew && !isAnon() ? 'text' : 'password'}
+            value={newPassword}
+            readonly
+            aria-label={t('sftp.password.regenTitle')}
+          />
+          <button type="button" class="btn btn--ghost reveal" onclick={() => (showNew = !showNew)} disabled={isAnon()}>
+            {showNew && !isAnon() ? t('sftp.password.hide') : t('sftp.password.show')}
+          </button>
+          <button type="button" class="btn btn--ghost reveal" onclick={copyNew}>
+            {copied ? t('sftp.password.copied') : t('sftp.password.copy')}
+          </button>
+        </div>
+      {:else}
+        <p class="hint">{t('sftp.password.regenHint')}</p>
+        <div class="actions">
+          <span class="grow"></span>
+          {#if regenArmed}
+            <button type="button" class="btn btn--ghost" onclick={() => (regenArmed = false)}>{t('common.cancel')}</button>
+          {/if}
+          <button
+            type="button"
+            class="btn"
+            class:btn--danger={regenArmed}
+            onclick={regenerate}
+            disabled={busy || regenBusy}
+          >
+            {regenBusy
+              ? t('sftp.password.regenBusy')
+              : regenArmed
+                ? t('sftp.password.regenConfirm')
+                : t('sftp.password.regen')}
+          </button>
+        </div>
+      {/if}
+    </section>
   </form>
 </div>
 
@@ -171,5 +265,16 @@
   }
   .grow {
     flex: 1;
+  }
+  .regen {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .regen h4 {
+    margin: 0;
+    font-size: 14px;
   }
 </style>

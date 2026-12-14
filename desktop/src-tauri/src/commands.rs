@@ -857,6 +857,13 @@ pub fn sftp_has_password(core: State<'_, Arc<Core>>, server_id: i64) -> bool {
     core.has_sftp_password(server_id)
 }
 
+/// Régénère le mot de passe SFTP du compte (le même pour tous ses serveurs) et le renvoie, pour
+/// que l'utilisateur mette à jour ses autres clients SFTP.
+#[tauri::command]
+pub async fn regenerate_sftp_password(core: State<'_, Arc<Core>>, server_id: i64) -> Result<String, Error> {
+    core.regenerate_sftp_password(server_id).await
+}
+
 /// Identité du serveur SFTP (empreinte mémorisée, et celle présentée lors d'un refus).
 #[tauri::command]
 pub async fn sftp_host_key(core: State<'_, Arc<Core>>, server_id: i64) -> Result<SftpHostKey, Error> {

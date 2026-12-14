@@ -2250,6 +2250,15 @@ impl Core {
         Ok(())
     }
 
+    /// Régénère le mot de passe SFTP et le renvoie, pour que l'utilisateur mette à jour ses autres
+    /// clients SFTP. Il est celui du **compte** : il change pour tous ses serveurs. Rien à faire
+    /// ici pour l'app : chaque nouvelle session relit le mot de passe par l'API, et les sessions
+    /// ouvertes restent authentifiées. Un mot de passe de secours enregistré devient périmé, mais
+    /// il n'est essayé qu'après celui de l'API.
+    pub async fn regenerate_sftp_password(&self, id: i64) -> Result<String> {
+        self.api.regenerate_sftp_password(&self.token()?, id).await
+    }
+
     /// Oublie le mot de passe SFTP enregistré d'un serveur et ferme sa session.
     pub fn forget_sftp_password(&self, id: i64) -> Result<()> {
         secrets::delete_sftp_password(id)?;
